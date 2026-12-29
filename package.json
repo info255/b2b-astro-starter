@@ -12,7 +12,8 @@
     "check": "astro check",
     "audit:seo": "python scripts/seo_compliance_gate.py --root dist --config gate-config.json --out-md .scratch/seo-gate-report.md --out-json .scratch/seo-gate-report.json",
     "verify:prod": "python scripts/verify_prod_build.py",
-    "deploy:cf": "npx wrangler pages deploy dist",
+    "deploy:cf": "npx wrangler deploy",
+    "deploy:cf:pages": "npx wrangler pages deploy dist",
     "i18n:dry-run": "python scripts/translate_deepseek.py --locales es --dry-run",
     "i18n:translate": "python scripts/translate_deepseek.py --locales es",
     "verify": "npm run build && npm run audit:seo"

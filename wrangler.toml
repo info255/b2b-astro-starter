@@ -1,3 +1,16 @@
 name = "b2b-astro-starter"
-compatibility_date = "2026-01-01"
-pages_build_output_dir = "./dist"
+main = "./worker/index.ts"
+compatibility_date = "2026-12-17"
+
+[assets]
+directory = "./dist"
+binding = "ASSETS"
+html_handling = "force-trailing-slash"
+not_found_handling = "404-page"
+run_worker_first = [ "/*", "!/_astro/*", "!/favicon.svg", "!/images/*" ]
+
+[observability]
+enabled = true
+
+[observability.traces]
+enabled = true
