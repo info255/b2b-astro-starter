@@ -7,106 +7,127 @@ const faqSchema = z.object({
   answer: z.string(),
 });
 
+const solutionsSchema = z.object({
+  title: z.string(),
+  metaTitle: z.string().max(65),
+  metaDescription: z.string().min(110).max(165),
+  h1: z.string(),
+  eyebrow: z.string(),
+  summary: z.string(),
+  order: z.number(),
+  heroImage: z.string(),
+  heroAlt: z.string(),
+  idealBuyers: z.array(z.string()),
+  deliverables: z.array(
+    z.object({
+      title: z.string(),
+      detail: z.string(),
+    })
+  ),
+  processSteps: z.array(
+    z.object({
+      step: z.string(),
+      title: z.string(),
+      detail: z.string(),
+    })
+  ),
+  checkpoints: z.array(
+    z.object({
+      label: z.string(),
+      value: z.string(),
+    })
+  ),
+  faqs: z.array(faqSchema),
+  relatedProducts: z.array(z.string()),
+});
+
+const productsSchema = z.object({
+  title: z.string(),
+  metaTitle: z.string().max(65),
+  metaDescription: z.string().min(110).max(165),
+  h1: z.string(),
+  category: z.string(),
+  summary: z.string(),
+  order: z.number(),
+  heroImage: z.string(),
+  heroAlt: z.string(),
+  gallery: z.array(
+    z.object({
+      image: z.string(),
+      alt: z.string(),
+      caption: z.string(),
+    })
+  ),
+  specs: z.array(
+    z.object({
+      parameter: z.string(),
+      options: z.string(),
+      notes: z.string(),
+    })
+  ),
+  materials: z.array(z.string()),
+  surfaceFinishes: z.array(z.string()),
+  qcCheckpoints: z.array(z.string()),
+  moqNote: z.string(),
+  leadTimeNote: z.string(),
+  faqs: z.array(faqSchema),
+  relatedSolutions: z.array(z.string()),
+});
+
+const qualitySchema = z.object({
+  title: z.string(),
+  metaTitle: z.string().max(65),
+  metaDescription: z.string().min(110).max(165),
+  h1: z.string(),
+  summary: z.string(),
+  order: z.number(),
+  heroImage: z.string(),
+  heroAlt: z.string(),
+  evidenceBlocks: z.array(
+    z.object({
+      title: z.string(),
+      detail: z.string(),
+    })
+  ),
+  inspectionTable: z.array(
+    z.object({
+      stage: z.string(),
+      check: z.string(),
+      method: z.string(),
+      record: z.string(),
+    })
+  ),
+  faqs: z.array(faqSchema),
+});
+
 const solutions = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/solutions' }),
-  schema: z.object({
-    title: z.string(),
-    metaTitle: z.string().max(65),
-    metaDescription: z.string().min(110).max(165),
-    h1: z.string(),
-    eyebrow: z.string(),
-    summary: z.string(),
-    order: z.number(),
-    heroImage: z.string(),
-    heroAlt: z.string(),
-    idealBuyers: z.array(z.string()),
-    deliverables: z.array(
-      z.object({
-        title: z.string(),
-        detail: z.string(),
-      })
-    ),
-    processSteps: z.array(
-      z.object({
-        step: z.string(),
-        title: z.string(),
-        detail: z.string(),
-      })
-    ),
-    checkpoints: z.array(
-      z.object({
-        label: z.string(),
-        value: z.string(),
-      })
-    ),
-    faqs: z.array(faqSchema),
-    relatedProducts: z.array(z.string()),
-  }),
+  schema: solutionsSchema,
+});
+
+const solutions_es = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/i18n/es/solutions' }),
+  schema: solutionsSchema,
 });
 
 const products = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/products' }),
-  schema: z.object({
-    title: z.string(),
-    metaTitle: z.string().max(65),
-    metaDescription: z.string().min(110).max(165),
-    h1: z.string(),
-    category: z.string(),
-    summary: z.string(),
-    order: z.number(),
-    heroImage: z.string(),
-    heroAlt: z.string(),
-    gallery: z.array(
-      z.object({
-        image: z.string(),
-        alt: z.string(),
-        caption: z.string(),
-      })
-    ),
-    specs: z.array(
-      z.object({
-        parameter: z.string(),
-        options: z.string(),
-        notes: z.string(),
-      })
-    ),
-    materials: z.array(z.string()),
-    surfaceFinishes: z.array(z.string()),
-    qcCheckpoints: z.array(z.string()),
-    moqNote: z.string(),
-    leadTimeNote: z.string(),
-    faqs: z.array(faqSchema),
-    relatedSolutions: z.array(z.string()),
-  }),
+  schema: productsSchema,
+});
+
+const products_es = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/i18n/es/products' }),
+  schema: productsSchema,
 });
 
 const quality = defineCollection({
   loader: glob({ pattern: '**/*.md', base: './src/content/quality' }),
-  schema: z.object({
-    title: z.string(),
-    metaTitle: z.string().max(65),
-    metaDescription: z.string().min(110).max(165),
-    h1: z.string(),
-    summary: z.string(),
-    order: z.number(),
-    heroImage: z.string(),
-    heroAlt: z.string(),
-    evidenceBlocks: z.array(
-      z.object({
-        title: z.string(),
-        detail: z.string(),
-      })
-    ),
-    inspectionTable: z.array(
-      z.object({
-        stage: z.string(),
-        check: z.string(),
-        method: z.string(),
-        record: z.string(),
-      })
-    ),
-    faqs: z.array(faqSchema),
-  }),
+  schema: qualitySchema,
+});
+
+const quality_es = defineCollection({
+  loader: glob({ pattern: '**/*.md', base: './src/content/i18n/es/quality' }),
+  schema: qualitySchema,
 });
 
 const cases = defineCollection({
@@ -151,8 +172,11 @@ const blog = defineCollection({
 
 export const collections = {
   solutions,
+  solutions_es,
   products,
+  products_es,
   quality,
+  quality_es,
   cases,
   blog,
 };

@@ -1,18 +1,23 @@
 ---
 import type { FaqSchemaItem } from '@lib/schema';
+import { DEFAULT_LOCALE, getUiStrings, type SupportedLocale } from '@data/i18n';
 import { Icon } from 'astro-iconset/components';
 
 interface Props {
   heading?: string;
   eyebrow?: string;
+  locale?: SupportedLocale;
   faqs: readonly FaqSchemaItem[];
 }
 
 const {
-  heading = 'Buyer FAQ: Scope, Sampling & Verification',
-  eyebrow = 'Frequently Asked Questions',
+  locale = DEFAULT_LOCALE,
   faqs,
 } = Astro.props;
+
+const ui = getUiStrings(locale);
+const heading = Astro.props.heading || ui.faqDefaultHeading;
+const eyebrow = Astro.props.eyebrow || ui.faqEyebrow;
 ---
 
 {

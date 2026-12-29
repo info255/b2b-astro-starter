@@ -92,17 +92,19 @@ npm run deploy:cf
 
 ---
 
-## 三、如何开启多语言子目录（未来扩张用）
+## 三、双语子目录（英文 `/` + 西语 `/es/`）与 DeepSeek 增量翻译
 
-按照 Aleyda Solís 国际 SEO 铁律，**新站前期默认仅开启纯英文**（避免机翻薄内容拖垮整站权重）。母版已内置 **DeepSeek 增量翻译流水线**（仅翻译发生改动的商业页，按 SHA-256 缓存节省 Token 并锁定专业术语）：
-1. 先编辑 [i18n-glossary.json](./i18n-glossary.json)，填入你所在行业的锁死术语（型号、认证、品牌名）与各目标语种核对过的词表。
-2. 本地运行增量翻译（默认只翻 `solutions`、`products`、`quality` 商业页，不盲目铺博客）：
+母版现已默认开通 **英文（`/`）+ 西班牙语（`/es/`）商业页子目录路由**，具备双向 `hreflang`（`en` / `es` / `x-default`）、语言切换器、西语 RFQ 表单，以及独立校验的西语 Markdown 集合（`solutions_es`、`products_es`、`quality_es`）；`/blog/` 保持纯英文（并自动屏蔽无效 `hreflang`），防止机翻博客膨胀。
+
+### 以后改动英文商业页时，如何增量同步西语？
+1. 按需要编辑 [i18n-glossary.json](./i18n-glossary.json) 中的锁定术语与行业词表。
+2. 当你修改了英文 `src/content/{solutions,products,quality}/*.md` 后，运行增量翻译（仅重翻 SHA-256 指纹发生变化的文件）：
    ```powershell
    $env:DEEPSEEK_API_KEY="你的Key"
    npm run i18n:translate
    ```
-   译文会生成在 `src/content/i18n/<locale>/` 下，并在 `.i18n-cache/hashes.json` 记录内容指纹。
-3. 人工抽检母语表达无误后，在 [src/data/i18n.ts](src/data/i18n.ts) 的 `ENABLED_LOCALES` 中加入目标语种并创建对应路由目录，`Header.astro` 的语言切换器与 `BaseLayout.astro` 的双向 `hreflang` / `x-default` 会自动生效。
+   译文会自动更新 `src/content/i18n/es/` 下的对应文件，并更新 `.i18n-cache/hashes.json` 缓存。
+3. 如需关闭西语只跑纯英文站点，只需在 [src/data/i18n.ts](src/data/i18n.ts) 把 `ENABLED_LOCALES` 改回 `['en']`；如需再加德语 `/de/` 或法语 `/fr/`，同样在 `ENABLED_LOCALES` 添加并创建对应子目录路由即可。
 
 ---
 

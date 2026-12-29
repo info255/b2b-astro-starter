@@ -19,11 +19,13 @@
   ],
   "noindex_allowed_paths": [
     "/thank-you/",
+    "/es/thank-you/",
     "/404.html",
     "/404/"
   ],
   "contact_paths": [
-    "/contact/"
+    "/contact/",
+    "/es/contact/"
   ],
   "forbidden_path_prefixes": [
     "/rfq",
@@ -43,7 +45,7 @@
     "\\[YOUR_[A-Z0-9_]+\\]",
     "\\bLorem ipsum\\b",
     "\\bTBD\\b",
-    "\\bTODO\\b",
+    "\\bTODO\\s*[:\\]]",
     "INSERT_[A-Z0-9_]+"
   ],
   "generic_anchors": [

@@ -1,0 +1,132 @@
+---
+import { Image } from 'astro:assets';
+import { render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getAllQualityDocs } from '@lib/content';
+import { getImageAsset } from '@lib/images';
+import { buildFaqNode, buildServiceNode, buildWebPageNode } from '@lib/schema';
+
+export async function getStaticPaths() {
+  const entries = await getAllQualityDocs('es');
+  return entries.map((entry) => ({
+    params: { slug: entry.id },
+    props: { entry },
+  }));
+}
+
+const { entry } = Astro.props;
+const { Content } = await render(entry);
+const canonicalPath = `/es/quality/${entry.id}/`;
+const heroImg = getImageAsset(entry.data.heroImage);
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/es/' },
+  { name: 'Calidad y Evidencia', path: '/es/quality/' },
+  { name: entry.data.title, path: canonicalPath },
+];
+
+const schemaNodes: Record<string, unknown>[] = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: canonicalPath,
+    title: entry.data.metaTitle,
+    description: entry.data.metaDescription,
+  }),
+  buildServiceNode({
+    path: canonicalPath,
+    name: entry.data.h1,
+    description: entry.data.summary,
+    serviceType: 'Control de Calidad y Cumplimiento',
+  }),
+];
+const faqNode = buildFaqNode(entry.data.faqs);
+if (faqNode) schemaNodes.push(faqNode);
+---
+
+<BaseLayout
+  title={entry.data.metaTitle}
+  description={entry.data.metaDescription}
+  canonicalPath={canonicalPath}
+  locale="es"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+            Protocolo de Aseguramiento de Calidad
+          </p>
+          <h1 class="mt-2 text-3xl font-bold sm:text-4xl">{entry.data.h1}</h1>
+          <p class="mt-4 text-base text-slate-300 leading-relaxed">{entry.data.summary}</p>
+        </div>
+        <div class="lg:col-span-5">
+          <Image
+            src={heroImg}
+            alt={entry.data.heroAlt}
+            width={800}
+            height={500}
+            format="webp"
+            quality={78}
+            fetchpriority="high"
+            class="h-64 w-full rounded-2xl object-cover border border-slate-800"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold text-slate-900">Puntos Clave de Control</h2>
+      <div class="mt-6 grid grid-cols-1 gap-5 md:grid-cols-2">
+        {entry.data.evidenceBlocks.map((block) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+            <h3 class="text-lg font-bold text-slate-900">{block.title}</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">{block.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="mt-14 text-2xl font-bold text-slate-900">Matriz de Inspección y Registros</h2>
+      <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">Matriz {entry.data.title}</caption>
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th scope="col" class="px-5 py-3.5 font-semibold">Etapa</th>
+              <th scope="col" class="px-5 py-3.5 font-semibold">Parámetro Verificado</th>
+              <th scope="col" class="px-5 py-3.5 font-semibold">Método</th>
+              <th scope="col" class="px-5 py-3.5 font-semibold">Registro de Salida</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200 bg-white">
+            {entry.data.inspectionTable.map((row) => (
+              <tr>
+                <th scope="row" class="px-5 py-4 font-semibold text-slate-900">{row.stage}</th>
+                <td class="px-5 py-4 text-slate-700">{row.check}</td>
+                <td class="px-5 py-4 text-slate-700">{row.method}</td>
+                <td class="px-5 py-4 text-slate-600">{row.record}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+
+      <div class="mt-14 max-w-4xl b2b-prose">
+        <Content />
+      </div>
+    </div>
+  </section>
+
+  <FaqAccordion locale="es" faqs={entry.data.faqs} />
+
+  <RfqSection
+    locale="es"
+    heading={`Consultar ${entry.data.title} para su Pedido`}
+    formLocation={`es_quality_${entry.id}`}
+  />
+</BaseLayout>

@@ -1,6 +1,11 @@
 ---
 import { SITE, getWhatsAppUrl } from '@data/site';
-import { UI_STRINGS } from '@data/i18n';
+import {
+  DEFAULT_LOCALE,
+  getUiStrings,
+  localizePath,
+  type SupportedLocale,
+} from '@data/i18n';
 import RFQForm from '@components/react/RFQForm';
 import { Icon } from 'astro-iconset/components';
 
@@ -11,16 +16,28 @@ interface Props {
   defaultScope?: string;
   formLocation?: string;
   sectionId?: string;
+  locale?: SupportedLocale;
 }
 
 const {
-  eyebrow = UI_STRINGS.rfqSectionEyebrow,
-  heading = UI_STRINGS.rfqSectionTitle,
-  subtitle = UI_STRINGS.rfqSectionSubtitle,
+  locale = DEFAULT_LOCALE,
   defaultScope,
   formLocation = 'page_bottom_rfq',
   sectionId = 'project-brief',
 } = Astro.props;
+
+const ui = getUiStrings(locale);
+const eyebrow = Astro.props.eyebrow || ui.rfqSectionEyebrow;
+const heading = Astro.props.heading || ui.rfqSectionTitle;
+const subtitle = Astro.props.subtitle || ui.rfqSectionSubtitle;
+const coordinatorRole =
+  locale === 'es'
+    ? 'Coordinador Senior de Proyectos OEM y DFM'
+    : SITE.contact.coordinatorRole;
+const responseTime =
+  locale === 'es'
+    ? 'Revisión de ingeniería y cotización en 1 día hábil (UTC+8)'
+    : SITE.contact.responseTime;
 ---
 
 <section id={sectionId} class="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
@@ -29,7 +46,7 @@ const {
       <!-- Left Info & Trust Panel -->
       <div class="lg:col-span-5 space-y-6">
         <div>
-          <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand-700">
             {eyebrow}
           </p>
           <h2 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
@@ -42,27 +59,29 @@ const {
 
         <div class="rounded-xl border border-slate-200 bg-white p-5 space-y-4">
           <div class="flex items-start gap-3">
-            <Icon name="lucide:user-check" class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+            <Icon name="lucide:user-check" class="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
             <div>
               <p class="text-sm font-semibold text-slate-900">
                 {SITE.contact.coordinatorName}
               </p>
-              <p class="text-xs text-slate-500">{SITE.contact.coordinatorRole}</p>
+              <p class="text-xs text-slate-500">{coordinatorRole}</p>
             </div>
           </div>
 
           <div class="flex items-start gap-3">
-            <Icon name="lucide:clock" class="mt-0.5 h-5 w-5 shrink-0 text-accent-600" />
+            <Icon name="lucide:clock" class="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
             <div>
-              <p class="text-sm font-semibold text-slate-900">Structured Engineering Reply</p>
-              <p class="text-xs text-slate-600">{SITE.contact.responseTime}</p>
+              <p class="text-sm font-semibold text-slate-900">
+                {ui.rfqCoordinatorReplyTitle}
+              </p>
+              <p class="text-xs text-slate-600">{responseTime}</p>
             </div>
           </div>
 
           <div class="flex items-start gap-3">
-            <Icon name="lucide:shield-check" class="mt-0.5 h-5 w-5 shrink-0 text-brand-600" />
+            <Icon name="lucide:shield-check" class="mt-0.5 h-5 w-5 shrink-0 text-brand-700" />
             <div>
-              <p class="text-sm font-semibold text-slate-900">Direct Channels</p>
+              <p class="text-sm font-semibold text-slate-900">{ui.rfqDirectChannelsTitle}</p>
               <p class="mt-1 text-xs text-slate-600">
                 Email:{' '}
                 <a href={`mailto:${SITE.contact.email}`} class="font-medium text-brand-700 underline">
@@ -90,15 +109,17 @@ const {
         <RFQForm
           client:visible
           endpoint={SITE.rfq.endpoint}
-          programScopes={SITE.rfq.programScopes}
+          programScopes={ui.form.programScopes}
           defaultScope={defaultScope}
           formLocation={formLocation}
           cooldownSeconds={SITE.rfq.cooldownSeconds}
-          privacyPath={SITE.rfq.privacyPath}
-          thankYouPath={SITE.rfq.thankYouPath}
+          privacyPath={localizePath(SITE.rfq.privacyPath, locale)}
+          thankYouPath={localizePath(SITE.rfq.thankYouPath, locale)}
           fallbackEmail={SITE.contact.email}
           fallbackWhatsappUrl={getWhatsAppUrl()}
           fallbackWhatsappDisplay={SITE.contact.whatsappDisplay}
+          siteLocale={locale}
+          labels={ui.form}
         />
       </div>
     </div>

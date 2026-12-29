@@ -1,4 +1,5 @@
-import { getCollection } from 'astro:content';
+import { getCollection, type CollectionEntry } from 'astro:content';
+import { localizePath, type SupportedLocale } from '@data/i18n';
 import {
   fetchWpBlogPosts,
   fetchWpProducts,
@@ -7,7 +8,8 @@ import {
 } from '@lib/wordpress';
 
 let blogPromise: Promise<UnifiedBlogPost[]> | null = null;
-let productsPromise: Promise<UnifiedProduct[]> | null = null;
+let productsEnPromise: Promise<UnifiedProduct[]> | null = null;
+let productsEsPromise: Promise<UnifiedProduct[]> | null = null;
 
 async function loadLocalBlogPosts(): Promise<UnifiedBlogPost[]> {
   const entries = await getCollection('blog');
@@ -38,8 +40,9 @@ async function loadLocalBlogPosts(): Promise<UnifiedBlogPost[]> {
     .sort((a, b) => b.pubDate.localeCompare(a.pubDate));
 }
 
-async function loadLocalProducts(): Promise<UnifiedProduct[]> {
-  const entries = await getCollection('products');
+function mapLocalProducts(
+  entries: CollectionEntry<'products'>[] | CollectionEntry<'products_es'>[]
+): UnifiedProduct[] {
   return entries
     .map((entry) => ({
       id: entry.id,
@@ -72,15 +75,11 @@ async function loadLocalProducts(): Promise<UnifiedProduct[]> {
       leadTimeNote: entry.data.leadTimeNote,
       faqs: entry.data.faqs,
       relatedSolutions: entry.data.relatedSolutions,
-      localEntry: entry,
+      localEntry: entry as unknown as CollectionEntry<'products'>,
     }))
     .sort((a, b) => a.order - b.order);
 }
 
-/**
- * Returns blog posts from WordPress REST API when WP_API_URL + WP_SYNC_BLOG=true
- * are configured and reachable; otherwise falls back cleanly to local Markdown.
- */
 export function getAllBlogPosts(): Promise<UnifiedBlogPost[]> {
   if (!blogPromise) {
     blogPromise = (async () => {
@@ -94,32 +93,68 @@ export function getAllBlogPosts(): Promise<UnifiedBlogPost[]> {
   return blogPromise;
 }
 
-/**
- * Returns product lines from WordPress REST API when WP_API_URL + WP_SYNC_PRODUCTS=true
- * are configured and reachable; otherwise falls back cleanly to local Markdown.
- */
-export function getAllProducts(): Promise<UnifiedProduct[]> {
-  if (!productsPromise) {
-    productsPromise = (async () => {
+export function getAllProducts(locale: SupportedLocale = 'en'): Promise<UnifiedProduct[]> {
+  if (locale === 'es') {
+    if (!productsEsPromise) {
+      productsEsPromise = (async () => {
+        const enProducts = await getAllProducts('en');
+        const hasWpProducts = enProducts.some((p) => p.source === 'wordpress');
+        const esEntries = await getCollection('products_es');
+        if (hasWpProducts) {
+          const enIds = new Set(enProducts.map((p) => p.id));
+          const matched = esEntries.filter((e) => enIds.has(e.id));
+          return mapLocalProducts(matched);
+        }
+        if (esEntries.length > 0) {
+          return mapLocalProducts(esEntries);
+        }
+        return enProducts;
+      })();
+    }
+    return productsEsPromise;
+  }
+
+  if (!productsEnPromise) {
+    productsEnPromise = (async () => {
       const wpProducts = await fetchWpProducts();
       if (wpProducts && wpProducts.length > 0) {
         return wpProducts.sort((a, b) => a.order - b.order);
       }
-      return loadLocalProducts();
+      const enEntries = await getCollection('products');
+      return mapLocalProducts(enEntries);
     })();
   }
-  return productsPromise;
+  return productsEnPromise;
+}
+
+export async function getAllSolutions(locale: SupportedLocale = 'en') {
+  const entries =
+    locale === 'es' ? await getCollection('solutions_es') : await getCollection('solutions');
+  return [...entries].sort((a, b) => a.data.order - b.data.order);
+}
+
+export async function getAllQualityDocs(locale: SupportedLocale = 'en') {
+  const entries =
+    locale === 'es' ? await getCollection('quality_es') : await getCollection('quality');
+  return [...entries].sort((a, b) => a.data.order - b.data.order);
 }
 
 /**
- * Prevents broken internal links when WP_SYNC_PRODUCTS=true replaces local product slugs.
+ * Prevents broken internal links when WP_SYNC_PRODUCTS=true replaces local product slugs,
+ * and ensures /es/ pages link to /es/products/.../.
  */
 export function resolveProductHref(
   preferredHref: string,
-  activeProducts: readonly UnifiedProduct[]
+  activeProducts: readonly UnifiedProduct[],
+  locale: SupportedLocale = 'en'
 ): string {
-  const match = /^\/products\/([^/]+)\/?$/.exec(preferredHref.trim());
-  if (!match) return preferredHref;
+  const match = /^\/(?:es\/)?products\/([^/]+)\/?$/.exec(preferredHref.trim());
+  if (!match) {
+    return localizePath(preferredHref, locale);
+  }
   const slug = match[1];
-  return activeProducts.some((p) => p.id === slug) ? `/products/${slug}/` : '/products/';
+  const baseTarget = activeProducts.some((p) => p.id === slug)
+    ? `/products/${slug}/`
+    : '/products/';
+  return localizePath(baseTarget, locale);
 }

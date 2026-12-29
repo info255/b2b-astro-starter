@@ -1,0 +1,191 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getImageAsset, type ImageKey } from '@lib/images';
+import { buildWebPageNode } from '@lib/schema';
+
+const casesEs = [
+  {
+    title: 'Carcasa CNC para Sensor Industrial destinada a OEM Europeo',
+    summary:
+      'Consolidación de fresado CNC 5 ejes, anodizado duro Tipo III y kitting con juntas Viton bajo un único dossier FAI y AQL.',
+    buyerRegion: 'Alemania y Benelux',
+    industry: 'Automatización y Sensores',
+    programType: 'OEM a Medida + Subensamble',
+    image: 'cncLine' as ImageKey,
+    imageAlt: 'Carcasa de aluminio para sensor mecanizada en centro CNC multieje',
+    challenge:
+      'El comprador adquiría fundición, mecanizado y anodizado negro en tres talleres distintos, generando agarrotamiento en roscas y desvíos en la ranura de junta.',
+    engineeringApproach:
+      'Se migró a bloque sólido 6061-T6 en 5 ejes para eliminar porosidad en sellado, se especificaron tapones de enmascarado antes del anodizado y calibres de paso.',
+    verificationGate:
+      'Entrega de 5 muestras FAI con planitud medida en CMM y prueba Pasa/No Pasa de roscas tras anodizado antes de autorizar serie.',
+    deliveryOutcome:
+      'Kits consolidados con juntas Viton y tornillería inoxidable empacados en bandejas de espuma bajo término FOB Ningbo.',
+    nonProprietaryNote:
+      'Marca del cliente, planos exactos e interfaces electrónicas omitidas bajo acuerdo NDA.',
+  },
+  {
+    title: 'Gabinete Estanco de Chapa Metálica Adaptado para Integrador Norteamericano',
+    summary:
+      'Adaptación ODM de envolvente con 14 salidas personalizadas, insertos cautivos PEM y pintura en polvo poliéster para exterior.',
+    buyerRegion: 'Estados Unidos y Canadá',
+    industry: 'HVAC Comercial y Control en Campo',
+    programType: 'Envolvente ODM Adaptado',
+    image: 'sheetMetal' as ImageKey,
+    imageAlt: 'Gabinete industrial de chapa metálica con recubrimiento en polvo para control',
+    challenge:
+      'Un integrador necesitaba un gabinete rígido para intemperie con 14 recortes específicos sin financiar troqueles progresivos durante su etapa piloto.',
+    engineeringApproach:
+      'Se generaron desarrollos planos por láser de fibra desde su diseño 3D, insertos PEM y bornes de tierra enmascarados antes de aplicar polvo poliéster RAL 7035.',
+    verificationGate:
+      'Verificación de escuadra diagonal de puerta, espesor de capa, prueba de adherencia en probeta y compresión de junta perimetral.',
+    deliveryOutcome:
+      'Entrega de lotes piloto en cajas individuales con esquineros y código de barras listos para cableado en planta destino.',
+    nonProprietaryNote:
+      'Diagramas eléctricos internos, etiquetas UL e identificadores de marca reservados bajo NDA.',
+  },
+  {
+    title: 'Soporte Estructural Híbrido Fundición + CNC para Ensambladora Tier-1',
+    summary:
+      'Transición de soporte mecanizado desde bloque a fundición a presión ADC12 con acabado CNC en planta propia.',
+    buyerRegion: 'Reino Unido y Región Nórdica',
+    industry: 'Iluminación Comercial y Robótica',
+    programType: 'Suministro de Componentes (Fundición + CNC)',
+    image: 'dieCasting' as ImageKey,
+    imageAlt: 'Soportes estructurales de aluminio fundido tras fresado CNC secundario',
+    challenge:
+      'Al escalar el consumo anual, el mecanizado desde barra sólida generaba demasiada merma, mientras la pieza bruta fundida no lograba planitud en apoyos.',
+    engineeringApproach:
+      'Se coordinó molde de 2 cavidades en acero H13 con socio auditado y se trajo la pieza bruta a nuestras estaciones CNC para fresado de cara y roscado.',
+    verificationGate:
+      'Aprobación T1 de molde con reporte CMM completo, cuarentena de fundición entrante y verificación 100% con pernos calibre en alojamientos.',
+    deliveryOutcome:
+      'Liberaciones trimestrales programadas con cajas trazables por lote entregadas en líneas de ensamble.',
+    nonProprietaryNote:
+      'Geometría propietaria de acople robótico y números de parte del cliente omitidos por confidencialidad.',
+  },
+];
+
+const title = 'Casos Verificados de Proyectos OEM y ODM | APEXFORGE';
+const description =
+  'Casos técnicos anonimizados en cinco partes que muestran cómo el CNC, chapa, fundición y puertas QC resuelven problemas reales de compras B2B.';
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/es/' },
+  { name: 'Casos de Proyectos', path: '/es/cases/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/es/cases/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/es/cases/"
+  locale="es"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+        Documentación Protegida por NDA
+      </p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+        Casos OEM y ODM Documentados en Cinco Partes
+      </h1>
+      <p class="mt-4 text-base text-slate-300 leading-relaxed">
+        Cada caso registra el reto técnico, la ruta de proceso, la puerta de verificación y el resultado de entrega respetando la confidencialidad de cada cliente.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      {casesEs.map((c) => {
+        const img = getImageAsset(c.image);
+        return (
+          <article class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+              <div class="lg:col-span-4">
+                <Image
+                  src={img}
+                  alt={c.imageAlt}
+                  width={720}
+                  height={520}
+                  format="webp"
+                  quality={78}
+                  class="h-64 w-full object-cover lg:h-full"
+                />
+              </div>
+              <div class="lg:col-span-8 p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span class="rounded-full bg-brand-100 px-3 py-1 text-brand-800">
+                    {c.programType}
+                  </span>
+                  <span class="rounded-full bg-slate-200 px-3 py-1 text-slate-800">
+                    {c.buyerRegion}
+                  </span>
+                  <span class="rounded-full bg-slate-200 px-3 py-1 text-slate-800">
+                    {c.industry}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 class="text-2xl font-bold text-slate-900">{c.title}</h2>
+                  <p class="mt-2 text-sm text-slate-600">{c.summary}</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-brand-700">
+                      1. Reto de Abastecimiento
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.challenge}</p>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-brand-700">
+                      2. Solución de Ingeniería
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.engineeringApproach}</p>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      3. Puerta de Verificación
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.verificationGate}</p>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-slate-700">
+                      4. Resultado de Entrega
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.deliveryOutcome}</p>
+                  </div>
+                </div>
+
+                <p class="text-xs text-slate-500">
+                  <strong>5. Alcance de Confidencialidad:</strong> {c.nonProprietaryNote}
+                </p>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <RfqSection
+    locale="es"
+    heading="Solicitar Evidencia de Muestras No Propietarias Bajo NDA"
+    formLocation="es_cases_page"
+  />
+</BaseLayout>

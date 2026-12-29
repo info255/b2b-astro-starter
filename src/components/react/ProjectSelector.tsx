@@ -10,6 +10,7 @@ export interface ActiveProductSummary {
 
 interface ProjectSelectorProps {
   activeProducts: ActiveProductSummary[];
+  locale?: 'en' | 'es';
 }
 
 interface PrefillDetail {
@@ -21,27 +22,92 @@ type IndustryKey = 'automation' | 'hvac' | 'hydraulics' | 'controls';
 type VolumeKey = 'pilot' | 'batch' | 'annual';
 type PriorityKey = 'tolerance' | 'enclosure' | 'cost' | 'kitting';
 
-const INDUSTRIES: { key: IndustryKey; label: string }[] = [
-  { key: 'automation', label: 'Industrial Automation & Robotics' },
-  { key: 'hvac', label: 'HVAC, Thermal & Fluid Systems' },
-  { key: 'hydraulics', label: 'Hydraulics & Heavy Equipment' },
-  { key: 'controls', label: 'Commercial Controls & Enclosures' },
-];
+const COPY = {
+  en: {
+    tabSelector: 'Guided Route Selector',
+    tabMatrix: 'Industry × Process Matrix',
+    tabHint: 'Pre-populates the engineering RFQ brief below',
+    step1: '1. Industry Application',
+    step2: '2. Target Batch & Volume Stage',
+    step3: '3. Primary Engineering Priority',
+    recBadge: 'Recommended Manufacturing Route',
+    qcLabel: 'Primary QC Gate',
+    nextLabel: 'Next Step',
+    nextText: 'Share 3D STEP + 2D PDF tolerances for itemized pricing and DFM notes.',
+    prefillBtn: 'Pre-Fill Project Brief',
+    routeLinkText: 'Review Route Workflow',
+    inspectPrefix: 'Inspect',
+    browsePrefix: 'Browse',
+    matrixHeaders: [
+      'Industry Sector',
+      'Typical Components',
+      'Core Process',
+      'Common Alloys',
+      'Key QC Focus',
+      'Capability',
+    ],
+    industries: [
+      { key: 'automation' as IndustryKey, label: 'Industrial Automation & Robotics' },
+      { key: 'hvac' as IndustryKey, label: 'HVAC, Thermal & Fluid Systems' },
+      { key: 'hydraulics' as IndustryKey, label: 'Hydraulics & Heavy Equipment' },
+      { key: 'controls' as IndustryKey, label: 'Commercial Controls & Enclosures' },
+    ],
+    volumes: [
+      { key: 'pilot' as VolumeKey, label: 'Prototype / Pilot Validation' },
+      { key: 'batch' as VolumeKey, label: 'Recurring Mid-Volume Batches' },
+      { key: 'annual' as VolumeKey, label: 'High-Volume Annual Schedule' },
+    ],
+    priorities: [
+      { key: 'tolerance' as PriorityKey, label: 'Tight GD&T & Mating Fit' },
+      { key: 'enclosure' as PriorityKey, label: 'Sealing & Protective Finish' },
+      { key: 'cost' as PriorityKey, label: 'Near-Net-Shape Unit Cost' },
+      { key: 'kitting' as PriorityKey, label: 'Consolidated Sub-Assembly' },
+    ],
+  },
+  es: {
+    tabSelector: 'Selector Guiado de Ruta',
+    tabMatrix: 'Matriz Industria × Proceso',
+    tabHint: 'Prellena el formulario RFQ de ingeniería abajo',
+    step1: '1. Aplicación Industrial',
+    step2: '2. Etapa de Lote y Volumen',
+    step3: '3. Prioridad Técnica Principal',
+    recBadge: 'Ruta de Fabricación Recomendada',
+    qcLabel: 'Puerta QC Principal',
+    nextLabel: 'Siguiente Paso',
+    nextText: 'Comparta modelos 3D STEP + planos 2D PDF para recibir desglose y notas DFM.',
+    prefillBtn: 'Prellenar Especificación',
+    routeLinkText: 'Ver Flujo de la Ruta',
+    inspectPrefix: 'Ver',
+    browsePrefix: 'Explorar',
+    matrixHeaders: [
+      'Sector Industrial',
+      'Componentes Típicos',
+      'Proceso Base',
+      'Aleaciones Comunes',
+      'Foco de Control QC',
+      'Capacidad',
+    ],
+    industries: [
+      { key: 'automation' as IndustryKey, label: 'Automatización Industrial y Robótica' },
+      { key: 'hvac' as IndustryKey, label: 'HVAC, Térmica y Fluidos' },
+      { key: 'hydraulics' as IndustryKey, label: 'Hidráulica y Maquinaria Pesada' },
+      { key: 'controls' as IndustryKey, label: 'Controles Comerciales y Gabinetes' },
+    ],
+    volumes: [
+      { key: 'pilot' as VolumeKey, label: 'Prototipo / Lote Piloto' },
+      { key: 'batch' as VolumeKey, label: 'Series Medias Recurrentes' },
+      { key: 'annual' as VolumeKey, label: 'Programa Anual Alto Volumen' },
+    ],
+    priorities: [
+      { key: 'tolerance' as PriorityKey, label: 'Tolerancia GD&T y Ajuste Crítico' },
+      { key: 'enclosure' as PriorityKey, label: 'Sellado y Acabado Protector' },
+      { key: 'cost' as PriorityKey, label: 'Optimización Costo Unitario' },
+      { key: 'kitting' as PriorityKey, label: 'Subensamble Consolidado' },
+    ],
+  },
+} as const;
 
-const VOLUMES: { key: VolumeKey; label: string }[] = [
-  { key: 'pilot', label: 'Prototype / Pilot Validation' },
-  { key: 'batch', label: 'Recurring Mid-Volume Batches' },
-  { key: 'annual', label: 'High-Volume Annual Schedule' },
-];
-
-const PRIORITIES: { key: PriorityKey; label: string }[] = [
-  { key: 'tolerance', label: 'Tight GD&T & Mating Fit' },
-  { key: 'enclosure', label: 'Sealing & Protective Finish' },
-  { key: 'cost', label: 'Near-Net-Shape Unit Cost' },
-  { key: 'kitting', label: 'Consolidated Sub-Assembly' },
-];
-
-const APPLICATION_MATRIX = [
+const MATRIX_EN = [
   {
     industry: 'Industrial Automation & Robotics',
     parts: '5-axis sensor mounts, servo motor brackets, machined manifolds',
@@ -76,7 +142,50 @@ const APPLICATION_MATRIX = [
   },
 ] as const;
 
-export default function ProjectSelector({ activeProducts }: ProjectSelectorProps) {
+const MATRIX_ES = [
+  {
+    industry: 'Automatización Industrial y Robótica',
+    parts: 'Soportes 5 ejes para sensores, bridas servomotor, bloques CNC',
+    processes: 'Fresado y Torneado CNC',
+    materials: '6061-T6, 7075-T6, SUS304',
+    qcFocus: 'Concentricidad CMM, roscas Pasa/No Pasa y diámetros tras anodizado',
+    preferredProductSlug: 'cnc-machined-parts',
+  },
+  {
+    industry: 'HVAC, Térmica y Fluidos',
+    parts: 'Gabinetes exteriores, bastidores y soportes de intercambiadores',
+    processes: 'Láser Fibra + Plegado CNC + Soldadura',
+    materials: 'SECC, 5052-H32, SUS316L',
+    qcFocus: 'Escuadra diagonal, compresión de junta EPDM y prueba de recubrimiento',
+    preferredProductSlug: 'sheet-metal-enclosures',
+  },
+  {
+    industry: 'Hidráulica y Maquinaria Pesada',
+    parts: 'Tapas de bomba, cuerpos de válvula y soportes estructurales',
+    processes: 'Fundición a Presión + CNC Secundario',
+    materials: 'ADC12, A380, Acero al Carbono',
+    qcFocus: 'Auditoría T1 de molde, planitud de sellado y cuarentena de entrada',
+    preferredProductSlug: 'die-cast-housings',
+  },
+  {
+    industry: 'Controles Comerciales y Gabinetes',
+    parts: 'Envolventes armados, placas láser y kits con tornillería',
+    processes: 'Fabricación Mixta + Kitting',
+    materials: 'Aluminio + Inoxidable + EPDM',
+    qcFocus: 'Pesaje BOM por báscula, control de torque y cajas serializadas',
+    preferredProductSlug: 'custom-assemblies',
+  },
+] as const;
+
+export default function ProjectSelector({
+  activeProducts,
+  locale = 'en',
+}: ProjectSelectorProps) {
+  const isEs = locale === 'es';
+  const t = COPY[locale];
+  const matrixRows = isEs ? MATRIX_ES : MATRIX_EN;
+  const prefix = isEs ? '/es' : '';
+
   const [activeTab, setActiveTab] = useState<'selector' | 'matrix'>('selector');
   const [industry, setIndustry] = useState<IndustryKey>('automation');
   const [volume, setVolume] = useState<VolumeKey>('batch');
@@ -85,65 +194,104 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
   const resolveProductLink = (slug: string, fallbackTitle: string) => {
     const matched = activeProducts.find((p) => p.id === slug);
     if (matched) {
-      return { href: `/products/${matched.id}/`, label: `Inspect ${matched.title}` };
+      return {
+        href: `${prefix}/products/${matched.id}/`,
+        label: `${t.inspectPrefix} ${matched.title}`,
+      };
     }
     if (activeProducts.length > 0) {
       const first = activeProducts[0];
-      return { href: `/products/${first.id}/`, label: `Inspect ${first.title}` };
+      return {
+        href: `${prefix}/products/${first.id}/`,
+        label: `${t.inspectPrefix} ${first.title}`,
+      };
     }
-    return { href: '/products/', label: `Browse ${fallbackTitle}` };
+    return { href: `${prefix}/products/`, label: `${t.browsePrefix} ${fallbackTitle}` };
   };
 
   const recommendation = useMemo(() => {
-    const industryLabel = INDUSTRIES.find((i) => i.key === industry)?.label || '';
-    const volumeLabel = VOLUMES.find((v) => v.key === volume)?.label || '';
-    const priorityLabel = PRIORITIES.find((p) => p.key === priority)?.label || '';
+    const industryLabel = t.industries.find((i) => i.key === industry)?.label || '';
+    const volumeLabel = t.volumes.find((v) => v.key === volume)?.label || '';
+    const priorityLabel = t.priorities.find((p) => p.key === priority)?.label || '';
 
-    let routeTitle = 'OEM Custom Parts (From Drawings / STEP)';
-    let routeSlug = '/solutions/oem-manufacturing/';
+    let routeTitle = isEs
+      ? 'Piezas OEM a Medida (Desde Planos / STEP)'
+      : 'OEM Custom Parts (From Drawings / STEP)';
+    let routeSlug = `${prefix}/solutions/oem-manufacturing/`;
     let productSlug = 'cnc-machined-parts';
-    let productFallback = 'CNC Machined Parts';
-    let qcGate = 'Ballooned First-Article Inspection (FAI) + heat-lot mill cert match';
+    let productFallback = isEs ? 'Piezas Mecanizadas CNC' : 'CNC Machined Parts';
+    let qcGate = isEs
+      ? 'Inspección de Primer Artículo (FAI) acotada + certificado de colada'
+      : 'Ballooned First-Article Inspection (FAI) + heat-lot mill cert match';
 
     if (priority === 'kitting') {
-      routeTitle = 'OEM Custom Parts (From Drawings / STEP)';
-      routeSlug = '/solutions/oem-manufacturing/';
+      routeTitle = isEs
+        ? 'Piezas OEM a Medida (Desde Planos / STEP)'
+        : 'OEM Custom Parts (From Drawings / STEP)';
+      routeSlug = `${prefix}/solutions/oem-manufacturing/`;
       productSlug = 'custom-assemblies';
-      productFallback = 'Custom Assemblies';
-      qcGate = 'BOM counting-scale verification + torque-driver audit + pre-pack AQL';
+      productFallback = isEs ? 'Subensambles a Medida' : 'Custom Assemblies';
+      qcGate = isEs
+        ? 'Verificación BOM en báscula + auditoría de torque + AQL previo a empaque'
+        : 'BOM counting-scale verification + torque-driver audit + pre-pack AQL';
     } else if (priority === 'enclosure' || industry === 'hvac' || industry === 'controls') {
       routeTitle =
         volume === 'pilot'
-          ? 'ODM Adapted Enclosure / Hardware Program'
-          : 'OEM Custom Parts (From Drawings / STEP)';
+          ? isEs
+            ? 'Programa ODM de Envolvente o Herraje Adaptado'
+            : 'ODM Adapted Enclosure / Hardware Program'
+          : isEs
+            ? 'Piezas OEM a Medida (Desde Planos / STEP)'
+            : 'OEM Custom Parts (From Drawings / STEP)';
       routeSlug =
-        volume === 'pilot' ? '/solutions/odm-development/' : '/solutions/oem-manufacturing/';
+        volume === 'pilot'
+          ? `${prefix}/solutions/odm-development/`
+          : `${prefix}/solutions/oem-manufacturing/`;
       productSlug = 'sheet-metal-enclosures';
-      productFallback = 'Sheet Metal Enclosures';
-      qcGate = 'Flat-pattern check + coating film thickness + gasket seal inspection';
+      productFallback = isEs ? 'Envolventes de Chapa Metálica' : 'Sheet Metal Enclosures';
+      qcGate = isEs
+        ? 'Verificación de desarrollo DXF + espesor de pintura + prueba de junta'
+        : 'Flat-pattern check + coating film thickness + gasket seal inspection';
     } else if (priority === 'cost' && volume === 'annual') {
-      routeTitle = 'Wholesale & Repeat Batch Supply';
-      routeSlug = '/solutions/wholesale-supply/';
+      routeTitle = isEs
+        ? 'Suministro Mayorista y Lotes Recurrentes'
+        : 'Wholesale & Repeat Batch Supply';
+      routeSlug = `${prefix}/solutions/wholesale-supply/`;
       productSlug = 'die-cast-housings';
-      productFallback = 'Die-Cast Housings';
-      qcGate = 'T1 casting approval + in-house CNC datum milling + lot-to-lot AQL';
+      productFallback = isEs ? 'Carcasas de Fundición a Presión' : 'Die-Cast Housings';
+      qcGate = isEs
+        ? 'Aprobación T1 de molde + fresado CNC propio + control AQL por lote'
+        : 'T1 casting approval + in-house CNC datum milling + lot-to-lot AQL';
     } else if (industry === 'hydraulics' && volume !== 'pilot') {
-      routeTitle = 'Component Machining / Sub-Assembly Only';
-      routeSlug = '/solutions/component-supply/';
+      routeTitle = isEs
+        ? 'Solo Mecanizado de Componentes / Subensamble'
+        : 'Component Machining / Sub-Assembly Only';
+      routeSlug = `${prefix}/solutions/component-supply/`;
       productSlug = 'die-cast-housings';
-      productFallback = 'Die-Cast Housings';
-      qcGate = 'Incoming casting quarantine + 100% mating bore Go/No-Go gauging';
+      productFallback = isEs ? 'Carcasas de Fundición a Presión' : 'Die-Cast Housings';
+      qcGate = isEs
+        ? 'Cuarentena de fundición + calibres Pasa/No Pasa 100% en cotas críticas'
+        : 'Incoming casting quarantine + 100% mating bore Go/No-Go gauging';
     }
 
     const productLink = resolveProductLink(productSlug, productFallback);
-    const briefNote = [
-      `[Selector Scope]`,
-      `Industry: ${industryLabel}`,
-      `Batch Stage: ${volumeLabel}`,
-      `Engineering Priority: ${priorityLabel}`,
-      `Target Route: ${routeTitle}`,
-      `Please review attached/linked CAD & 2D tolerances for DFM and unit pricing.`,
-    ].join('\n');
+    const briefNote = isEs
+      ? [
+          `[Alcance Seleccionado]`,
+          `Industria: ${industryLabel}`,
+          `Etapa de Volumen: ${volumeLabel}`,
+          `Prioridad Técnica: ${priorityLabel}`,
+          `Ruta Recomendada: ${routeTitle}`,
+          `Por favor revisen el CAD/STEP y tolerancias 2D para feedback DFM y cotización.`,
+        ].join('\n')
+      : [
+          `[Selector Scope]`,
+          `Industry: ${industryLabel}`,
+          `Batch Stage: ${volumeLabel}`,
+          `Engineering Priority: ${priorityLabel}`,
+          `Target Route: ${routeTitle}`,
+          `Please review attached/linked CAD & 2D tolerances for DFM and unit pricing.`,
+        ].join('\n');
 
     return {
       routeTitle,
@@ -152,7 +300,7 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
       qcGate,
       briefNote,
     };
-  }, [industry, volume, priority, activeProducts]);
+  }, [industry, volume, priority, activeProducts, isEs, prefix, t]);
 
   const handlePrefillBrief = (detail: PrefillDetail) => {
     window.dispatchEvent(new CustomEvent<PrefillDetail>('b2b:prefill-rfq', { detail }));
@@ -179,7 +327,7 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
             }`}
           >
             <Icon name="lucide:sliders-horizontal" className="h-4 w-4" />
-            <span>Guided Route Selector</span>
+            <span>{t.tabSelector}</span>
           </button>
           <button
             type="button"
@@ -193,24 +341,21 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
             }`}
           >
             <Icon name="lucide:table-2" className="h-4 w-4" />
-            <span>Industry &times; Process Matrix</span>
+            <span>{t.tabMatrix}</span>
           </button>
         </div>
-        <span className="text-xs text-slate-600">
-          Pre-populates the engineering RFQ brief below
-        </span>
+        <span className="text-xs text-slate-600">{t.tabHint}</span>
       </div>
 
       {activeTab === 'selector' ? (
         <div className="grid grid-cols-1 gap-8 p-5 sm:p-8 lg:grid-cols-12">
-          {/* Left Controls */}
           <div className="space-y-6 lg:col-span-7">
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                1. Industry Application
+                {t.step1}
               </p>
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {INDUSTRIES.map((item) => (
+                {t.industries.map((item) => (
                   <button
                     key={item.key}
                     type="button"
@@ -229,10 +374,10 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
 
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                2. Target Batch &amp; Volume Stage
+                {t.step2}
               </p>
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-3">
-                {VOLUMES.map((item) => (
+                {t.volumes.map((item) => (
                   <button
                     key={item.key}
                     type="button"
@@ -251,10 +396,10 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
 
             <div>
               <p className="text-xs font-bold uppercase tracking-wider text-slate-500">
-                3. Primary Engineering Priority
+                {t.step3}
               </p>
               <div className="mt-2.5 grid grid-cols-1 gap-2 sm:grid-cols-2">
-                {PRIORITIES.map((item) => (
+                {t.priorities.map((item) => (
                   <button
                     key={item.key}
                     type="button"
@@ -272,12 +417,11 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
             </div>
           </div>
 
-          {/* Right Live Recommendation */}
           <div className="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-950 p-6 text-white lg:col-span-5">
             <div className="space-y-4">
               <div className="inline-flex items-center gap-2 rounded-md bg-brand-700/30 px-2.5 py-1 text-xs font-semibold text-brand-200">
                 <Icon name="lucide:compass" className="h-3.5 w-3.5" />
-                <span>Recommended Manufacturing Route</span>
+                <span>{t.recBadge}</span>
               </div>
 
               <p className="text-xl font-bold leading-snug text-white">
@@ -286,19 +430,17 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
 
               <div className="space-y-3 border-t border-slate-800 pt-4 text-xs text-slate-300">
                 <div>
-                  <span className="block font-semibold text-slate-400">Primary QC Gate</span>
+                  <span className="block font-semibold text-slate-400">{t.qcLabel}</span>
                   <span className="mt-0.5 block text-slate-100">{recommendation.qcGate}</span>
                 </div>
                 <div>
-                  <span className="block font-semibold text-slate-400">Next Step</span>
-                  <span className="mt-0.5 block text-slate-100">
-                    Share 3D STEP + 2D PDF tolerances for itemized pricing and DFM notes.
-                  </span>
+                  <span className="block font-semibold text-slate-400">{t.nextLabel}</span>
+                  <span className="mt-0.5 block text-slate-100">{t.nextText}</span>
                 </div>
               </div>
             </div>
 
-            <div className="mt-6 space-y-2.5 pt-4 border-t border-slate-800">
+            <div className="mt-6 space-y-2.5 border-t border-slate-800 pt-4">
               <button
                 type="button"
                 onClick={() =>
@@ -309,7 +451,7 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
                 }
                 className="flex w-full items-center justify-center gap-2 rounded-lg bg-brand-600 px-4 py-3 text-sm font-semibold text-white transition-all hover:bg-brand-500 active:scale-[0.98]"
               >
-                <span>Pre-Fill Project Brief</span>
+                <span>{t.prefillBtn}</span>
                 <Icon name="lucide:arrow-down" className="h-4 w-4" />
               </button>
 
@@ -324,7 +466,7 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
                   href={recommendation.routeSlug}
                   className="font-semibold text-slate-300 hover:text-white underline underline-offset-2"
                 >
-                  Review Route Workflow
+                  {t.routeLinkText}
                 </a>
               </div>
             </div>
@@ -333,21 +475,18 @@ export default function ProjectSelector({ activeProducts }: ProjectSelectorProps
       ) : (
         <div className="overflow-x-auto p-5 sm:p-6">
           <table className="w-full border-collapse text-left text-sm">
-            <caption className="sr-only">
-              Industry Application by Manufacturing Process Matrix
-            </caption>
+            <caption className="sr-only">{t.tabMatrix}</caption>
             <thead className="bg-slate-900 text-white">
               <tr>
-                <th scope="col" className="px-4 py-3.5 font-semibold">Industry Sector</th>
-                <th scope="col" className="px-4 py-3.5 font-semibold">Typical Components</th>
-                <th scope="col" className="px-4 py-3.5 font-semibold">Core Process</th>
-                <th scope="col" className="px-4 py-3.5 font-semibold">Common Alloys</th>
-                <th scope="col" className="px-4 py-3.5 font-semibold">Key QC Focus</th>
-                <th scope="col" className="px-4 py-3.5 font-semibold">Capability</th>
+                {t.matrixHeaders.map((hdr) => (
+                  <th key={hdr} scope="col" className="px-4 py-3.5 font-semibold">
+                    {hdr}
+                  </th>
+                ))}
               </tr>
             </thead>
             <tbody className="divide-y divide-slate-200 bg-white">
-              {APPLICATION_MATRIX.map((row) => {
+              {matrixRows.map((row) => {
                 const pLink = resolveProductLink(row.preferredProductSlug, row.processes);
                 return (
                   <tr key={row.industry} className="hover:bg-slate-50">

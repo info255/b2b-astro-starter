@@ -27,6 +27,7 @@ interface RfqPayload {
   utm_medium?: string;
   utm_campaign?: string;
   form_location?: string;
+  site_locale?: string;
 }
 
 function jsonResponse(body: Record<string, unknown>, status = 200): Response {
@@ -93,6 +94,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
     utm_medium: cleanStr(raw.utm_medium, 120),
     utm_campaign: cleanStr(raw.utm_campaign, 120),
     form_location: cleanStr(raw.form_location, 100),
+    site_locale: cleanStr(raw.site_locale, 16) || 'en',
   };
 
   if (
@@ -136,6 +138,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
       payload.project_brief,
       ``,
       `Attribution & Source:`,
+      `- Site Locale: ${payload.site_locale || 'en'}`,
       `- Form Location: ${payload.form_location || '-'}`,
       `- Source Page: ${payload.source_page_url || '-'}`,
       `- First-Touch Landing: ${payload.first_touch_landing || '-'}`,
@@ -171,7 +174,7 @@ export const onRequestPost = async (context: PagesContext): Promise<Response> =>
   // 2. Feishu Custom Bot Webhook
   if (env.FEISHU_WEBHOOK_URL) {
     const feishuText = [
-      `New B2B RFQ Lead`,
+      `New B2B RFQ Lead (${payload.site_locale || 'en'})`,
       `Name: ${payload.full_name} (${payload.company_name || 'No company'})`,
       `Email: ${payload.work_email}`,
       `Market: ${payload.destination_market}`,

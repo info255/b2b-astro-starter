@@ -1,24 +1,49 @@
 ---
 import { FOOTER_COLUMNS, SITE, getWhatsAppUrl, type FooterColumn } from '@data/site';
+import {
+  DEFAULT_LOCALE,
+  getUiStrings,
+  localizePath,
+  type SupportedLocale,
+} from '@data/i18n';
 import { getAllProducts } from '@lib/content';
 import { Icon } from 'astro-iconset/components';
 
+interface Props {
+  locale?: SupportedLocale;
+}
+
+const { locale = DEFAULT_LOCALE } = Astro.props;
+const ui = getUiStrings(locale);
 const currentYear = new Date().getFullYear();
-const activeProducts = await getAllProducts();
+const activeProducts = await getAllProducts(locale);
 
 const dynamicFooterColumns: FooterColumn[] = FOOTER_COLUMNS.map((col) => {
-  if (col.title !== 'Product Capabilities') return col;
+  const translatedTitle = ui.footerColumns[col.title] || col.title;
+  if (col.title === 'Product Capabilities') {
+    return {
+      title: translatedTitle,
+      links: [
+        { name: ui.allProductsLabel, href: localizePath('/products/', locale) },
+        ...activeProducts.slice(0, 6).map((p) => ({
+          name: p.title,
+          href: localizePath(`/products/${p.id}/`, locale),
+        })),
+      ],
+    };
+  }
   return {
-    ...col,
-    links: [
-      { name: 'All Product Lines', href: '/products/' },
-      ...activeProducts.slice(0, 6).map((p) => ({
-        name: p.title,
-        href: `/products/${p.id}/`,
-      })),
-    ],
+    title: translatedTitle,
+    links: col.links.map((lnk) => ({
+      name: ui.footerLinkLabels[lnk.name] || lnk.name,
+      href: localizePath(lnk.href, locale),
+    })),
   };
 });
+
+const homeHref = localizePath('/', locale);
+const privacyHref = localizePath('/privacy/', locale);
+const termsHref = localizePath('/terms/', locale);
 ---
 
 <footer class="border-t border-slate-800 bg-slate-950 pb-20 text-slate-300 sm:pb-0">
@@ -26,7 +51,7 @@ const dynamicFooterColumns: FooterColumn[] = FOOTER_COLUMNS.map((col) => {
     <div class="grid grid-cols-1 gap-10 lg:grid-cols-6">
       <!-- Entity & Factory Address Block -->
       <div class="lg:col-span-2 space-y-5">
-        <a href="/" class="inline-flex items-center space-x-3">
+        <a href={homeHref} class="inline-flex items-center space-x-3">
           <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-700 text-white">
             <Icon name="lucide:layers" class="h-5 w-5" />
           </div>
@@ -123,8 +148,12 @@ const dynamicFooterColumns: FooterColumn[] = FOOTER_COLUMNS.map((col) => {
         &copy; {currentYear} {SITE.legalName}. All rights reserved.
       </p>
       <div class="flex flex-wrap items-center gap-5">
-        <a href="/privacy/" class="hover:text-white">Privacy Policy</a>
-        <a href="/terms/" class="hover:text-white">Terms &amp; NDA Policy</a>
+        <a href={privacyHref} class="hover:text-white">
+          {ui.footerLinkLabels['Privacy Policy'] || 'Privacy Policy'}
+        </a>
+        <a href={termsHref} class="hover:text-white">
+          {ui.footerLinkLabels['Terms & NDA Policy'] || 'Terms & NDA Policy'}
+        </a>
         <a href="/sitemap-index.xml" class="hover:text-white">XML Sitemap</a>
         <a href="/llms.txt" class="hover:text-white">LLMs Directory</a>
       </div>

@@ -4,7 +4,13 @@ import Header from '@components/Header.astro';
 import Footer from '@components/Footer.astro';
 import Breadcrumbs from '@components/Breadcrumbs.astro';
 import { SITE, getWhatsAppUrl } from '@data/site';
-import { DEFAULT_LOCALE, UI_STRINGS, getAlternateLinks } from '@data/i18n';
+import {
+  DEFAULT_LOCALE,
+  getAlternateLinks,
+  getUiStrings,
+  localizePath,
+  type SupportedLocale,
+} from '@data/i18n';
 import { isIndexingAllowed } from '@lib/indexing';
 import {
   buildOrganizationNode,
@@ -20,6 +26,8 @@ interface Props {
   description?: string;
   canonicalPath?: string;
   noindex?: boolean;
+  locale?: SupportedLocale;
+  disableAlternates?: boolean;
   breadcrumbs?: BreadcrumbItem[];
   schemaNodes?: Record<string, unknown>[];
   hideFloatingWhatsapp?: boolean;
@@ -30,6 +38,8 @@ const {
   description = SITE.defaultDescription,
   canonicalPath = Astro.url.pathname,
   noindex = false,
+  locale = DEFAULT_LOCALE,
+  disableAlternates = false,
   breadcrumbs = [],
   schemaNodes = [],
   hideFloatingWhatsapp = false,
@@ -37,7 +47,9 @@ const {
 
 const currentPathname = Astro.url.pathname;
 const canonicalUrl = toAbsoluteUrl(canonicalPath);
-const alternates = getAlternateLinks(canonicalPath, SITE.url);
+const alternates =
+  !noindex && !disableAlternates ? getAlternateLinks(canonicalPath, SITE.url) : [];
+const ui = getUiStrings(locale);
 
 const graphNodes: Record<string, unknown>[] = [
   buildOrganizationNode(),
@@ -57,13 +69,26 @@ const jsonLdPayload = JSON.stringify({
 const ga4Id = SITE.analytics.ga4MeasurementId;
 const indexingAllowed = isIndexingAllowed();
 const effectiveNoindex = noindex || !indexingAllowed;
-const quoteHref = currentPathname === '/contact/' ? '/contact/' : '#project-brief';
-const hasInlineRfq = !noindex && currentPathname !== '/privacy/' && currentPathname !== '/terms/';
-const resolvedQuoteHref = hasInlineRfq ? quoteHref : '/contact/';
+
+const contactPath = localizePath('/contact/', locale);
+const privacyPath = localizePath('/privacy/', locale);
+const termsPath = localizePath('/terms/', locale);
+const hasInlineRfq =
+  !noindex &&
+  currentPathname !== privacyPath &&
+  currentPathname !== termsPath &&
+  currentPathname !== '/privacy/' &&
+  currentPathname !== '/terms/';
+const resolvedQuoteHref =
+  currentPathname === contactPath
+    ? contactPath
+    : hasInlineRfq
+      ? '#project-brief'
+      : contactPath;
 ---
 
 <!doctype html>
-<html lang={DEFAULT_LOCALE}>
+<html lang={locale}>
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -146,12 +171,16 @@ const resolvedQuoteHref = hasInlineRfq ? quoteHref : '/contact/';
     </script>
   </head>
   <body class="flex min-h-screen flex-col bg-white text-slate-900 antialiased">
-    <Header currentPathname={currentPathname} />
+    <Header
+      currentPathname={currentPathname}
+      locale={locale}
+      disableAlternates={disableAlternates}
+    />
     {breadcrumbs.length > 1 && <Breadcrumbs items={breadcrumbs} />}
     <main class="flex-1">
       <slot />
     </main>
-    <Footer />
+    <Footer locale={locale} />
 
     {!hideFloatingWhatsapp && (
       <>
@@ -165,13 +194,13 @@ const resolvedQuoteHref = hasInlineRfq ? quoteHref : '/contact/';
             class="inline-flex items-center gap-2 rounded-lg bg-emerald-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-emerald-800"
           >
             <Icon name="lucide:message-circle" class="h-4 w-4" />
-            <span>WhatsApp</span>
+            <span>{ui.dockWhatsapp}</span>
           </a>
           <a
             href={resolvedQuoteHref}
             class="inline-flex items-center gap-1.5 rounded-lg bg-brand-700 px-3.5 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-800"
           >
-            <span>{UI_STRINGS.primaryCta}</span>
+            <span>{ui.primaryCta}</span>
             <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
           </a>
         </div>
@@ -185,13 +214,13 @@ const resolvedQuoteHref = hasInlineRfq ? quoteHref : '/contact/';
             class="flex flex-1 items-center justify-center gap-2 rounded-lg bg-emerald-700 px-3 py-2.5 text-xs font-semibold text-white"
           >
             <Icon name="lucide:message-circle" class="h-4 w-4" />
-            <span>WhatsApp</span>
+            <span>{ui.dockWhatsapp}</span>
           </a>
           <a
             href={resolvedQuoteHref}
             class="flex flex-1 items-center justify-center gap-1.5 rounded-lg bg-brand-700 px-3 py-2.5 text-xs font-semibold text-white"
           >
-            <span>{UI_STRINGS.primaryCta}</span>
+            <span>{ui.primaryCta}</span>
           </a>
         </div>
       </>

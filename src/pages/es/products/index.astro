@@ -1,0 +1,120 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import MediaImage from '@components/MediaImage.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getAllProducts } from '@lib/content';
+import { buildWebPageNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+const products = await getAllProducts('es');
+
+const title = 'Catálogo OEM: CNC, Chapa y Fundición | APEXFORGE';
+const description =
+  'Explore piezas mecanizadas CNC, envolventes de chapa metálica, carcasas de aluminio fundido a presión y subensambles OEM listos para exportación.';
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/es/' },
+  { name: 'Productos', path: '/es/products/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/es/products/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/es/products/"
+  locale="es"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+        Catálogo de Fabricación
+      </p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+        Programas de Piezas Metálicas y Envolventes OEM
+      </h1>
+      <p class="mt-4 text-base text-slate-300 leading-relaxed">
+        Cada categoría admite tolerancias OEM bajo plano, declaraciones RoHS/REACH y empaque protegido para exportación desde Ningbo.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      {products.length === 0 ? (
+        <div class="rounded-2xl border border-slate-200 bg-slate-50 p-8 text-center">
+          <h2 class="text-xl font-bold text-slate-900">
+            Catálogo Activo en Versión Inglesa
+          </h2>
+          <p class="mt-2 text-sm text-slate-600">
+            Consulte las fichas técnicas completas en nuestro catálogo principal o envíenos su especificación abajo.
+          </p>
+          <a
+            href="/products/"
+            class="mt-5 inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-800"
+          >
+            <span>Explorar Catálogo Técnico (EN)</span>
+            <Icon name="lucide:arrow-right" class="h-4 w-4" />
+          </a>
+        </div>
+      ) : (
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        {products.map((product) => (
+          <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <MediaImage
+              media={product.heroMedia}
+              width={800}
+              height={450}
+              class="h-56 w-full object-cover"
+            />
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-brand-700">
+                  {product.category}
+                </span>
+                <h2 class="mt-2 text-2xl font-bold text-slate-900">{product.title}</h2>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                  {product.summary}
+                </p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  {product.materials.slice(0, 3).map((mat) => (
+                    <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+                      {mat}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div class="mt-6 border-t border-slate-100 pt-4">
+                <a
+                  href={`/es/products/${product.id}/`}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                >
+                  <span>Revisar Capacidades: {product.title}</span>
+                  <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+      )}
+    </div>
+  </section>
+
+  <RfqSection
+    locale="es"
+    heading="¿Necesita Cotizar Procesos Mixtos en un Solo Pedido?"
+    subtitle="Envíe su lista BOM o planos para recibir precios desglosados de mecanizado, chapa, fundición y kitting."
+    formLocation="es_products_hub"
+  />
+</BaseLayout>

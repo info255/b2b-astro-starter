@@ -117,7 +117,7 @@ def main() -> int:
     )
     parser.add_argument(
         "--locales",
-        default="es,de",
+        default="es",
         help="Comma-separated target locale codes from i18n-glossary.json",
     )
     parser.add_argument(
@@ -134,6 +134,11 @@ def main() -> int:
     parser.add_argument("--cache", default=".i18n-cache/hashes.json")
     parser.add_argument("--model", default="deepseek-chat")
     parser.add_argument("--dry-run", action="store_true")
+    parser.add_argument(
+        "--init-cache",
+        action="store_true",
+        help="Record SHA-256 hashes for existing translated files without calling API.",
+    )
     parser.add_argument("--force", action="store_true")
     args = parser.parse_args()
 
@@ -157,9 +162,9 @@ def main() -> int:
         collections.append("blog")
 
     api_key = os.environ.get("DEEPSEEK_API_KEY", "").strip()
-    if not args.dry_run and not api_key:
+    if not args.dry_run and not args.init_cache and not api_key:
         print(
-            "Error: DEEPSEEK_API_KEY environment variable is required (or pass --dry-run).",
+            "Error: DEEPSEEK_API_KEY environment variable is required (or pass --dry-run / --init-cache).",
             file=sys.stderr,
         )
         return 2
@@ -186,6 +191,14 @@ def main() -> int:
 
                 if not args.force and cache.get(cache_key) == src_hash and out_file.is_file():
                     skipped += 1
+                    continue
+
+                if args.init_cache:
+                    if out_file.is_file():
+                        cache[cache_key] = src_hash
+                        skipped += 1
+                    else:
+                        pending += 1
                     continue
 
                 pending += 1

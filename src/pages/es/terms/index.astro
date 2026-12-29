@@ -1,0 +1,57 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+import { buildWebPageNode } from '@lib/schema';
+
+const title = `Términos y Política NDA | ${SITE.brandName}`;
+const description =
+  'Términos comerciales de cotización, propiedad de moldes y utillajes, protección NDA y uso del sitio web de Apex Precision Components Co., Ltd.';
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/es/' },
+  { name: 'Términos y Política NDA', path: '/es/terms/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: '/es/terms/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/es/terms/"
+  locale="es"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl b2b-prose">
+      <h1>Términos de Uso y Límites Comerciales</h1>
+      <p>
+        Estos términos regulan el acceso al sitio web operado por <strong>{SITE.legalName}</strong>.
+      </p>
+
+      <h2>1. Referencias Informativas vs. Cotizaciones Vinculantes</h2>
+      <p>
+        Los rangos de proceso, acabados y tiempos de referencia mostrados en el sitio son informativos. Los precios vinculantes, MOQ, tolerancias y fechas de entrega se establecen únicamente mediante cotización proforma escrita u orden de compra formal.
+      </p>
+
+      <h2>2. Utillajes y Propiedad Intelectual</h2>
+      <p>
+        Las mordazas, matrices y moldes dedicados financiados por el cliente se registran como activo exclusivo suyo y jamás se destinan a terceros. Los archivos CAD siguen siendo propiedad intelectual del comprador.
+      </p>
+
+      <h2>3. Firma de Acuerdos NDA</h2>
+      <p>
+        Podemos ejecutar acuerdos bilaterales de confidencialidad antes de recibir paquetes técnicos. Escriba a{' '}
+        <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a> para solicitar nuestro formato estándar o enviar su plantilla corporativa.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

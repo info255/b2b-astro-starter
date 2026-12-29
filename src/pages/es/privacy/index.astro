@@ -1,0 +1,62 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+import { buildWebPageNode } from '@lib/schema';
+
+const title = `Política de Privacidad | ${SITE.brandName}`;
+const description =
+  'Política de privacidad sobre el tratamiento de datos comerciales de contacto, especificaciones técnicas y cookies de atribución de Apex Precision.';
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/es/' },
+  { name: 'Política de Privacidad', path: '/es/privacy/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: '/es/privacy/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/es/privacy/"
+  locale="es"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl b2b-prose">
+      <h1>Política de Privacidad</h1>
+      <p>
+        Este sitio web es operado por <strong>{SITE.legalName}</strong> ({SITE.brandName}), con domicilio en {SITE.address.fullFormatted}.
+      </p>
+
+      <h2>1. Datos de Consulta Comercial que Recopilamos</h2>
+      <p>
+        Al enviar una solicitud RFQ recopilamos únicamente los datos de contacto empresarial ingresados (nombre, correo corporativo, mercado destino, empresa, WhatsApp y especificación técnica) para analizar manufacturabilidad y emitir cotizaciones.
+      </p>
+
+      <h2>2. Atribución y Almacenamiento Local</h2>
+      <p>
+        Almacenamos en el navegador datos no sensibles de la página de aterrizaje inicial, referente y parámetros UTM para saber qué página técnica motivó su consulta. No vendemos ni cedemos datos a redes publicitarias.
+      </p>
+
+      <h2>3. Confidencialidad de Planos y Especificaciones</h2>
+      <p>
+        Los modelos STEP, planos PDF y listas BOM compartidos por correo o enlace se utilizan exclusivamente para análisis DFM y cotización bajo confidencialidad NDA previa solicitud.
+      </p>
+
+      <h2>4. Solicitudes de Actualización o Eliminación</h2>
+      <p>
+        Para actualizar o eliminar registros de consulta, escriba a{' '}
+        <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

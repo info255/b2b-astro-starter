@@ -1,0 +1,162 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getAllQualityDocs } from '@lib/content';
+import { getImageAsset } from '@lib/images';
+import { buildFaqNode, buildWebPageNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+const qualityDocs = await getAllQualityDocs('es');
+
+const title = 'Control de Calidad, Metrología y Evidencia | APEXFORGE';
+const description =
+  'Cuatro puertas de inspección en línea, metrología calibrada y dossiers específicos por pedido con reportes FAI, coladas y declaraciones RoHS/REACH.';
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/es/' },
+  { name: 'Calidad y Evidencia', path: '/es/quality/' },
+];
+
+const gates = [
+  {
+    gate: 'Puerta 01 · Material de Entrada',
+    detail: 'Cotejo de etiquetas de colada en barra/lámina/fundición contra certificados de origen antes de cortar.',
+  },
+  {
+    gate: 'Puerta 02 · Primer Artículo (FAI)',
+    detail: 'Medición de cotas acotadas en plano 2D PDF con valores numéricos reales en el arranque.',
+  },
+  {
+    gate: 'Puerta 03 · Control Post-Acabado',
+    detail: 'Espesor de recubrimiento, muestra límite de color, enmascarado y calibres en roscas.',
+  },
+  {
+    gate: 'Puerta 04 · AQL Final y Empaque',
+    detail: 'Muestreo previo a embarque, validación de etiquetas, barrera VCI y registro fotográfico.',
+  },
+];
+
+const faqs = [
+  {
+    question: '¿Permiten inspecciones externas independientes (SGS, QIMA, AsiaInspection)?',
+    answer:
+      'Sí. Puede enviar inspectores externos para auditorías en proceso o inspección final AQL en nuestra planta de Ningbo.',
+  },
+  {
+    question: '¿Con qué equipos de medición cuenta su laboratorio?',
+    answer:
+      'Operamos micrómetros calibrados, medidores de altura, juegos de pernos y anillos Pasa/No Pasa, proyector óptico 2.5D y medidores de espesor de capa, con acceso a CMM para datums complejos.',
+  },
+];
+
+const schemaNodes: Record<string, unknown>[] = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/es/quality/',
+    title,
+    description,
+  }),
+];
+const faqNode = buildFaqNode(faqs);
+if (faqNode) schemaNodes.push(faqNode);
+
+const labImg = getImageAsset('inspectionLab');
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/es/quality/"
+  locale="es"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+            Verificación por Orden de Compra
+          </p>
+          <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+            Calidad Respaldada con Evidencia Medible por Lote
+          </h1>
+          <p class="mt-4 text-base text-slate-300 leading-relaxed">
+            Cada orden atraviesa cuatro puertas de control documentadas, reemplazando promesas genéricas por reportes FAI numerados, trazabilidad de colada y registros normativos específicos.
+          </p>
+        </div>
+        <div class="lg:col-span-5">
+          <Image
+            src={labImg}
+            alt="Consola de metrología revisando datos dimensionales de piezas OEM"
+            width={800}
+            height={500}
+            format="webp"
+            quality={78}
+            fetchpriority="high"
+            class="h-64 w-full rounded-2xl object-cover border border-slate-800"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold text-slate-900">Cuatro Puertas de Control en Producción</h2>
+      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {gates.map((g) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+            <h3 class="text-base font-bold text-slate-900">{g.gate}</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">{g.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="mt-14 text-2xl font-bold text-slate-900">Protocolos de Calidad y Cumplimiento</h2>
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {qualityDocs.map((doc) => {
+          const img = getImageAsset(doc.data.heroImage);
+          return (
+            <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <Image
+                src={img}
+                alt={doc.data.heroAlt}
+                width={760}
+                height={420}
+                format="webp"
+                quality={78}
+                class="h-48 w-full object-cover"
+              />
+              <div class="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <h3 class="text-xl font-bold text-slate-900">{doc.data.title}</h3>
+                  <p class="mt-2 text-sm text-slate-600 leading-relaxed">{doc.data.summary}</p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100">
+                  <a
+                    href={`/es/quality/${doc.id}/`}
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                  >
+                    <span>Consultar Protocolo: {doc.data.title}</span>
+                    <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <FaqAccordion locale="es" faqs={faqs} />
+
+  <RfqSection
+    locale="es"
+    heading="Solicitar Plantillas FAI o Protocolos de Control QC"
+    formLocation="es_quality_hub"
+  />
+</BaseLayout>

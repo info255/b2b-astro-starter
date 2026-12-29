@@ -70,6 +70,7 @@ if (faqNode) schemaNodes.push(faqNode);
   title={product.metaTitle}
   description={product.metaDescription}
   canonicalPath={canonicalPath}
+  disableAlternates={product.source === 'wordpress'}
   breadcrumbs={breadcrumbs}
   schemaNodes={schemaNodes}
 >

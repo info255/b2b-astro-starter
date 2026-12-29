@@ -1,0 +1,324 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
+import MediaImage from '@components/MediaImage.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getAllProducts, getAllSolutions } from '@lib/content';
+import { buildFaqNode, buildServiceNode, buildWebPageNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+export async function getStaticPaths() {
+  const entries = await getAllProducts('es');
+  return entries.map((product) => ({
+    params: { slug: product.id },
+    props: { product },
+  }));
+}
+
+const { product } = Astro.props;
+const renderedLocal = product.localEntry ? await render(product.localEntry) : null;
+const LocalContent = renderedLocal?.Content;
+
+const allSolutions = await getAllSolutions('es');
+const linkedSolutions = allSolutions.filter((s) =>
+  product.relatedSolutions.includes(s.id)
+);
+
+const canonicalPath = `/es/products/${product.id}/`;
+
+const breadcrumbs = [
+  { name: 'Inicio', path: '/es/' },
+  { name: 'Productos', path: '/es/products/' },
+  { name: product.title, path: canonicalPath },
+];
+
+const documentRequests = [
+  {
+    title: 'Plantilla de Reporte FAI',
+    detail: 'Formato de Inspección de Primer Artículo con lecturas dimensionales numeradas.',
+  },
+  {
+    title: 'Ejemplo de Certificado de Colada',
+    detail: 'Dossier de composición química y propiedades mecánicas de materia prima.',
+  },
+  {
+    title: 'Ficha de Empaque y Protección VCI',
+    detail: 'Separación en bandejas, barrera antihumedad y paletizado ISPM-15.',
+  },
+];
+
+const schemaNodes: Record<string, unknown>[] = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: canonicalPath,
+    title: product.metaTitle,
+    description: product.metaDescription,
+  }),
+  buildServiceNode({
+    path: canonicalPath,
+    name: product.h1,
+    description: product.summary,
+    serviceType: product.category,
+  }),
+];
+const faqNode = buildFaqNode(product.faqs);
+if (faqNode) schemaNodes.push(faqNode);
+---
+
+<BaseLayout
+  title={product.metaTitle}
+  description={product.metaDescription}
+  canonicalPath={canonicalPath}
+  locale="es"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section id="overview" class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+            Línea de Producto &middot; {product.category}
+          </p>
+          <h1 class="mt-2 text-3xl font-bold leading-tight sm:text-4xl">
+            {product.h1}
+          </h1>
+          <p class="mt-4 text-base text-slate-300 leading-relaxed">
+            {product.summary}
+          </p>
+          <div class="mt-6 grid grid-cols-1 gap-3 sm:grid-cols-2">
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-3.5">
+              <p class="text-xs font-semibold text-brand-300">Política MOQ</p>
+              <p class="mt-1 text-xs text-slate-200">{product.moqNote}</p>
+            </div>
+            <div class="rounded-lg border border-slate-800 bg-slate-900/80 p-3.5">
+              <p class="text-xs font-semibold text-brand-300">Plazo de Entrega</p>
+              <p class="mt-1 text-xs text-slate-200">{product.leadTimeNote}</p>
+            </div>
+          </div>
+          <div class="mt-7 flex flex-wrap gap-3">
+            <a
+              href="#project-brief"
+              class="inline-flex items-center gap-2 rounded-lg bg-brand-700 px-5 py-3 text-sm font-semibold text-white hover:bg-brand-600"
+            >
+              <span>Cotizar {product.title}</span>
+              <Icon name="lucide:arrow-right" class="h-4 w-4" />
+            </a>
+            <a
+              href="/es/quality/"
+              class="inline-flex items-center gap-2 rounded-lg border border-slate-600 px-5 py-3 text-sm font-semibold text-slate-100 hover:bg-slate-800"
+            >
+              <span>Ver Control de Calidad</span>
+            </a>
+          </div>
+        </div>
+        <div class="lg:col-span-5">
+          <MediaImage
+            media={product.heroMedia}
+            width={800}
+            height={520}
+            fetchpriority="high"
+            class="h-72 w-full rounded-xl object-cover border border-slate-800"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Sticky In-Page Section Bar -->
+  <nav
+    aria-label="Secciones de página"
+    class="sticky top-[72px] z-20 border-b border-slate-200 bg-white/95 backdrop-blur-md"
+  >
+    <div class="container mx-auto flex items-center gap-6 overflow-x-auto px-4 py-3 text-xs font-semibold text-slate-600 sm:px-6 lg:px-8">
+      <a href="#overview" class="whitespace-nowrap hover:text-brand-700">Resumen</a>
+      <a href="#specs" class="whitespace-nowrap hover:text-brand-700">Matriz Técnica</a>
+      <a href="#materials-qc" class="whitespace-nowrap hover:text-brand-700">Materiales y QC</a>
+      <a href="#documents" class="whitespace-nowrap hover:text-brand-700">Documentos QC</a>
+      <a href="#project-brief" class="whitespace-nowrap text-brand-700 hover:text-brand-800">Solicitar Cotización</a>
+    </div>
+  </nav>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      {product.gallery.length > 0 && (
+        <div class="mb-14">
+          <h2 class="text-2xl font-bold text-slate-900">Galería de Producción y Muestras</h2>
+          <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-3">
+            {product.gallery.map((g) => (
+              <figure class="overflow-hidden rounded-xl border border-slate-200 bg-slate-50">
+                <MediaImage
+                  media={g.media}
+                  width={640}
+                  height={420}
+                  class="h-48 w-full object-cover"
+                />
+                <figcaption class="p-4 text-xs leading-relaxed text-slate-700">
+                  {g.caption}
+                </figcaption>
+              </figure>
+            ))}
+          </div>
+        </div>
+      )}
+
+      <div id="specs">
+        <h2 class="text-2xl font-bold text-slate-900">Matriz de Capacidades Técnicas</h2>
+        <div class="mt-5 overflow-x-auto rounded-xl border border-slate-200">
+          <table class="w-full border-collapse text-left text-sm">
+            <caption class="sr-only">Capacidades de {product.title}</caption>
+            <thead class="bg-slate-900 text-white">
+              <tr>
+                <th scope="col" class="px-5 py-3.5 font-semibold">Parámetro</th>
+                <th scope="col" class="px-5 py-3.5 font-semibold">Opciones Estándar</th>
+                <th scope="col" class="px-5 py-3.5 font-semibold">Notas de Ingeniería</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-200 bg-white">
+              {product.specs.map((spec) => (
+                <tr>
+                  <th scope="row" class="px-5 py-4 font-semibold text-slate-900">
+                    {spec.parameter}
+                  </th>
+                  <td class="px-5 py-4 text-slate-700">{spec.options}</td>
+                  <td class="px-5 py-4 text-slate-600">{spec.notes}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <div id="materials-qc" class="mt-14 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+          <h3 class="text-lg font-bold text-slate-900">Materiales Procesados</h3>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            {product.materials.map((m) => (
+              <li class="flex items-start gap-2">
+                <Icon name="lucide:check" class="mt-1 h-4 w-4 shrink-0 text-brand-700" />
+                <span>{m}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+          <h3 class="text-lg font-bold text-slate-900">Acabados Superficiales</h3>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            {product.surfaceFinishes.map((f) => (
+              <li class="flex items-start gap-2">
+                <Icon name="lucide:check" class="mt-1 h-4 w-4 shrink-0 text-brand-700" />
+                <span>{f}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+          <h3 class="text-lg font-bold text-slate-900">Puntos de Control QC</h3>
+          <ul class="mt-4 space-y-2 text-sm text-slate-700">
+            {product.qcCheckpoints.map((qc) => (
+              <li class="flex items-start gap-2">
+                <Icon name="lucide:shield-check" class="mt-1 h-4 w-4 shrink-0 text-brand-700" />
+                <span>{qc}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      </div>
+
+      <div id="documents" class="mt-14 rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+        <div class="max-w-2xl">
+          <h2 class="text-xl font-bold text-slate-900">
+            Solicitar Ejemplos de Documentos QC e Ingeniería
+          </h2>
+          <p class="mt-1 text-sm text-slate-600">
+            Haga clic en cualquier documento para prellenar la solicitud en el formulario inferior.
+          </p>
+        </div>
+
+        <div class="mt-6 grid grid-cols-1 gap-4 md:grid-cols-3">
+          {documentRequests.map((doc) => (
+            <div class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5">
+              <div>
+                <h3 class="text-sm font-bold text-slate-900">{doc.title}</h3>
+                <p class="mt-1.5 text-xs leading-relaxed text-slate-600">{doc.detail}</p>
+              </div>
+              <button
+                type="button"
+                data-doc-request={doc.title}
+                data-product-title={product.title}
+                class="mt-4 inline-flex items-center gap-1.5 text-left text-xs font-semibold text-brand-700 hover:text-brand-800"
+              >
+                <Icon name="lucide:file-check-2" class="h-4 w-4" />
+                <span>Solicitar {doc.title}</span>
+              </button>
+            </div>
+          ))}
+        </div>
+      </div>
+
+      {(LocalContent || product.htmlBody) && (
+        <div class="mt-14 max-w-4xl b2b-prose">
+          {LocalContent ? <LocalContent /> : <Fragment set:html={product.htmlBody} />}
+        </div>
+      )}
+
+      {linkedSolutions.length > 0 && (
+        <div class="mt-14 border-t border-slate-200 pt-10">
+          <h2 class="text-xl font-bold text-slate-900">Rutas Comerciales Disponibles</h2>
+          <div class="mt-5 grid grid-cols-1 gap-4 sm:grid-cols-3">
+            {linkedSolutions.map((sol) => (
+              <a
+                href={`/es/solutions/${sol.id}/`}
+                class="rounded-xl border border-slate-200 p-5 transition-colors hover:border-brand-600 hover:bg-slate-50"
+              >
+                <p class="text-xs font-semibold uppercase text-brand-700">{sol.data.eyebrow}</p>
+                <p class="mt-1 text-base font-bold text-slate-900">{sol.data.title}</p>
+                <p class="mt-1.5 text-xs text-slate-600">{sol.data.summary}</p>
+              </a>
+            ))}
+          </div>
+        </div>
+      )}
+    </div>
+  </section>
+
+  <FaqAccordion locale="es" faqs={product.faqs} />
+
+  <RfqSection
+    locale="es"
+    heading={`Enviar Especificación de ${product.title}`}
+    formLocation={`es_product_${product.id}`}
+  />
+
+  <script is:inline>
+    (function () {
+      var buttons = document.querySelectorAll('[data-doc-request]');
+      buttons.forEach(function (btn) {
+        btn.addEventListener('click', function () {
+          var docTitle = btn.getAttribute('data-doc-request') || '';
+          var prodTitle = btn.getAttribute('data-product-title') || '';
+          window.dispatchEvent(
+            new CustomEvent('b2b:prefill-rfq', {
+              detail: {
+                scope: 'Muestra Inicial / Revisión DFM de Ingeniería',
+                briefNote:
+                  '[Solicitud de Documento]\nDocumento Solicitado: ' +
+                  docTitle +
+                  '\nLínea de Producto: ' +
+                  prodTitle +
+                  '\nPor favor envíen el ejemplo de referencia a mi correo corporativo.',
+              },
+            })
+          );
+          var target = document.getElementById('project-brief');
+          if (target) {
+            target.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          }
+        });
+      });
+    })();
+  </script>
+</BaseLayout>

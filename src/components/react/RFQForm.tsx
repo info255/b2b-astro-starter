@@ -17,6 +17,60 @@ interface AttributionSnapshot {
   utm_campaign: string;
 }
 
+export interface RfqFormLabels {
+  fullNameLabel: string;
+  fullNamePlaceholder: string;
+  workEmailLabel: string;
+  workEmailPlaceholder: string;
+  marketLabel: string;
+  marketPlaceholder: string;
+  scopeLabel: string;
+  companyLabel: string;
+  companyPlaceholder: string;
+  whatsappLabel: string;
+  whatsappPlaceholder: string;
+  briefLabel: string;
+  briefPlaceholder: string;
+  privacyPrefix: string;
+  privacyLinkText: string;
+  privacySuffix: string;
+  submitIdle: string;
+  submitBusy: string;
+  ndaNote: string;
+  cooldownError: string;
+  defaultError: string;
+  fallbackPrefix: string;
+  prefillBanner: string;
+}
+
+const DEFAULT_LABELS: RfqFormLabels = {
+  fullNameLabel: 'Full Name',
+  fullNamePlaceholder: 'Your full name',
+  workEmailLabel: 'Work Email',
+  workEmailPlaceholder: 'name@company.com',
+  marketLabel: 'Destination Market',
+  marketPlaceholder: 'e.g. United States, Germany, UK, Canada',
+  scopeLabel: 'Program Scope',
+  companyLabel: 'Company / Brand Name',
+  companyPlaceholder: 'Company or brand name (optional)',
+  whatsappLabel: 'Tel / WhatsApp',
+  whatsappPlaceholder: 'Tel / WhatsApp number (optional)',
+  briefLabel: 'Project Brief & Technical Requirements',
+  briefPlaceholder:
+    'Share target part category, CAD/STEP download link or reference SKU, alloy/material, surface finish, test needs (RoHS/REACH/mill certs), and estimated batch volume.',
+  privacyPrefix: 'I confirm this business inquiry is covered by the',
+  privacyLinkText: 'Privacy Policy',
+  privacySuffix: 'and request a direct engineering review.',
+  submitIdle: 'Submit Project Brief',
+  submitBusy: 'Sending Project Brief...',
+  ndaNote: 'NDA available on request before sharing proprietary CAD files.',
+  cooldownError: 'Please wait a few seconds before sending another submission.',
+  defaultError: 'Unable to deliver your project brief right now. Please email us directly.',
+  fallbackPrefix: 'Direct fallback:',
+  prefillBanner:
+    'Project scope pre-filled below. Add your CAD link, material grade, and batch volume.',
+};
+
 interface RFQFormProps {
   endpoint: string;
   programScopes: readonly string[];
@@ -28,6 +82,8 @@ interface RFQFormProps {
   fallbackEmail: string;
   fallbackWhatsappUrl: string;
   fallbackWhatsappDisplay: string;
+  siteLocale?: string;
+  labels?: RfqFormLabels;
 }
 
 const STORAGE_KEY = 'b2b_first_touch_v1';
@@ -85,6 +141,8 @@ export default function RFQForm({
   fallbackEmail,
   fallbackWhatsappUrl,
   fallbackWhatsappDisplay,
+  siteLocale = 'en',
+  labels = DEFAULT_LABELS,
 }: RFQFormProps) {
   const [attribution, setAttribution] = useState<AttributionSnapshot>({
     source_page_url: '',
@@ -117,13 +175,15 @@ export default function RFQForm({
       }
       if (detail.briefNote) {
         setBriefText((prev) =>
-          prev.trim().length > 0 && !prev.startsWith('[Selector Scope]') && !prev.startsWith('[Document Request]')
+          prev.trim().length > 0 &&
+          !prev.startsWith('[Selector Scope]') &&
+          !prev.startsWith('[Alcance Seleccionado]') &&
+          !prev.startsWith('[Document Request]') &&
+          !prev.startsWith('[Solicitud de Documento]')
             ? `${detail.briefNote}\n\n${prev}`
             : detail.briefNote || prev
         );
-        setPrefillBanner(
-          'Project scope pre-filled below. Add your CAD link, material grade, and batch volume.'
-        );
+        setPrefillBanner(labels.prefillBanner);
       }
     };
 
@@ -131,7 +191,7 @@ export default function RFQForm({
     return () => {
       window.removeEventListener('b2b:prefill-rfq', handlePrefill);
     };
-  }, [programScopes]);
+  }, [programScopes, labels.prefillBanner]);
 
   const handleSubmit = async (e: React.SyntheticEvent<HTMLFormElement>) => {
     e.preventDefault();
@@ -139,9 +199,7 @@ export default function RFQForm({
 
     const now = Date.now();
     if (now - lastSubmitAt.current < cooldownSeconds * 1000) {
-      setErrorMsg(
-        `Please wait ${cooldownSeconds} seconds before sending another submission.`
-      );
+      setErrorMsg(labels.cooldownError);
       return;
     }
 
@@ -167,6 +225,7 @@ export default function RFQForm({
         body: JSON.stringify({
           ...payload,
           form_location: formLocation,
+          site_locale: siteLocale,
         }),
       });
 
@@ -176,16 +235,14 @@ export default function RFQForm({
       };
 
       if (!response.ok || result.ok === false) {
-        throw new Error(
-          result.error ||
-            'Unable to deliver your project brief right now. Please email us directly.'
-        );
+        throw new Error(result.error || labels.defaultError);
       }
 
       // Fire GA4 / GTM generate_lead only after confirmed 2xx response
       if (typeof window.gtag === 'function') {
         window.gtag('event', 'generate_lead', {
           form_location: formLocation,
+          site_locale: siteLocale,
           program_scope: String(payload.program_scope || ''),
           destination_market: String(payload.destination_market || ''),
         });
@@ -194,6 +251,7 @@ export default function RFQForm({
         window.dataLayer.push({
           event: 'generate_lead',
           form_location: formLocation,
+          site_locale: siteLocale,
           program_scope: String(payload.program_scope || ''),
           destination_market: String(payload.destination_market || ''),
         });
@@ -201,10 +259,7 @@ export default function RFQForm({
 
       window.location.assign(thankYouPath);
     } catch (err) {
-      const message =
-        err instanceof Error
-          ? err.message
-          : 'Network error while sending your brief. Please use direct email or WhatsApp.';
+      const message = err instanceof Error ? err.message : labels.defaultError;
       setErrorMsg(message);
       setSubmitting(false);
     }
@@ -229,6 +284,7 @@ export default function RFQForm({
       </div>
 
       {/* First-Touch & Page Attribution Hidden Fields */}
+      <input type="hidden" name="site_locale" value={siteLocale} />
       <input type="hidden" name="source_page_url" value={attribution.source_page_url} />
       <input
         type="hidden"
@@ -250,14 +306,14 @@ export default function RFQForm({
             htmlFor={`full_name_${formLocation}`}
             className="mb-1.5 block text-sm font-semibold text-slate-800"
           >
-            Full Name <span className="text-red-600">*</span>
+            {labels.fullNameLabel} <span className="text-red-600">*</span>
           </label>
           <input
             id={`full_name_${formLocation}`}
             type="text"
             name="full_name"
             required
-            placeholder="Your full name"
+            placeholder={labels.fullNamePlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600"
           />
         </div>
@@ -267,14 +323,14 @@ export default function RFQForm({
             htmlFor={`work_email_${formLocation}`}
             className="mb-1.5 block text-sm font-semibold text-slate-800"
           >
-            Work Email <span className="text-red-600">*</span>
+            {labels.workEmailLabel} <span className="text-red-600">*</span>
           </label>
           <input
             id={`work_email_${formLocation}`}
             type="email"
             name="work_email"
             required
-            placeholder="name@company.com"
+            placeholder={labels.workEmailPlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600"
           />
         </div>
@@ -284,14 +340,14 @@ export default function RFQForm({
             htmlFor={`destination_market_${formLocation}`}
             className="mb-1.5 block text-sm font-semibold text-slate-800"
           >
-            Destination Market <span className="text-red-600">*</span>
+            {labels.marketLabel} <span className="text-red-600">*</span>
           </label>
           <input
             id={`destination_market_${formLocation}`}
             type="text"
             name="destination_market"
             required
-            placeholder="e.g. United States, Germany, UK, Canada"
+            placeholder={labels.marketPlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600"
           />
         </div>
@@ -301,7 +357,7 @@ export default function RFQForm({
             htmlFor={`program_scope_${formLocation}`}
             className="mb-1.5 block text-sm font-semibold text-slate-800"
           >
-            Program Scope <span className="text-red-600">*</span>
+            {labels.scopeLabel} <span className="text-red-600">*</span>
           </label>
           <select
             id={`program_scope_${formLocation}`}
@@ -324,13 +380,13 @@ export default function RFQForm({
             htmlFor={`company_name_${formLocation}`}
             className="mb-1.5 block text-sm font-semibold text-slate-800"
           >
-            Company / Brand Name
+            {labels.companyLabel}
           </label>
           <input
             id={`company_name_${formLocation}`}
             type="text"
             name="company_name"
-            placeholder="Company or brand name (optional)"
+            placeholder={labels.companyPlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600"
           />
         </div>
@@ -340,13 +396,13 @@ export default function RFQForm({
             htmlFor={`whatsapp_${formLocation}`}
             className="mb-1.5 block text-sm font-semibold text-slate-800"
           >
-            Tel / WhatsApp
+            {labels.whatsappLabel}
           </label>
           <input
             id={`whatsapp_${formLocation}`}
             type="text"
             name="whatsapp"
-            placeholder="Tel / WhatsApp number (optional)"
+            placeholder={labels.whatsappPlaceholder}
             className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600"
           />
         </div>
@@ -362,7 +418,7 @@ export default function RFQForm({
           htmlFor={`project_brief_${formLocation}`}
           className="mb-1.5 block text-sm font-semibold text-slate-800"
         >
-          Project Brief &amp; Technical Requirements <span className="text-red-600">*</span>
+          {labels.briefLabel} <span className="text-red-600">*</span>
         </label>
         <textarea
           id={`project_brief_${formLocation}`}
@@ -371,7 +427,7 @@ export default function RFQForm({
           rows={5}
           value={briefText}
           onChange={(e) => setBriefText(e.target.value)}
-          placeholder="Share target part category, CAD/STEP download link or reference SKU, alloy/material, surface finish, test needs (RoHS/REACH/mill certs), and estimated batch volume."
+          placeholder={labels.briefPlaceholder}
           className="w-full rounded-lg border border-slate-300 bg-white px-3.5 py-2.5 text-sm text-slate-900 placeholder:text-slate-500 focus:border-brand-600"
         />
       </div>
@@ -388,11 +444,11 @@ export default function RFQForm({
           htmlFor={`privacy_agree_${formLocation}`}
           className="text-xs leading-relaxed text-slate-600"
         >
-          I confirm this business inquiry is covered by the{' '}
+          {labels.privacyPrefix}{' '}
           <a href={privacyPath} className="font-semibold text-brand-700 underline">
-            Privacy Policy
+            {labels.privacyLinkText}
           </a>{' '}
-          and request a direct engineering review.
+          {labels.privacySuffix}
         </label>
       </div>
 
@@ -403,11 +459,11 @@ export default function RFQForm({
         >
           <p className="font-medium">{errorMsg}</p>
           <p className="mt-1 text-xs text-red-700">
-            Direct fallback:{' '}
+            {labels.fallbackPrefix}{' '}
             <a href={`mailto:${fallbackEmail}`} className="underline">
               {fallbackEmail}
             </a>{' '}
-            or{' '}
+            /{' '}
             <a
               href={fallbackWhatsappUrl}
               target="_blank"
@@ -428,11 +484,9 @@ export default function RFQForm({
           className="inline-flex items-center justify-center gap-2 rounded-lg bg-brand-700 px-6 py-3 text-sm font-semibold text-white shadow-sm transition-colors hover:bg-brand-800 disabled:cursor-not-allowed disabled:opacity-60"
         >
           <Icon name="lucide:send" className="h-4 w-4" />
-          <span>{submitting ? 'Sending Project Brief...' : 'Submit Project Brief'}</span>
+          <span>{submitting ? labels.submitBusy : labels.submitIdle}</span>
         </button>
-        <p className="text-xs text-slate-500">
-          NDA available on request before sharing proprietary CAD files.
-        </p>
+        <p className="text-xs text-slate-500">{labels.ndaNote}</p>
       </div>
     </form>
   );

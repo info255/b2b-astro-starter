@@ -1,38 +1,114 @@
 ---
 import { NAVIGATION, SITE, type NavItem } from '@data/site';
-import { ENABLED_LOCALES, LOCALE_MAP, UI_STRINGS } from '@data/i18n';
-import { getAllProducts } from '@lib/content';
+import {
+  DEFAULT_LOCALE,
+  ENABLED_LOCALES,
+  LOCALE_MAP,
+  getUiStrings,
+  localizePath,
+  stripLocalePrefix,
+  type SupportedLocale,
+} from '@data/i18n';
+import { getAllProducts, getAllSolutions } from '@lib/content';
 import { Icon } from 'astro-iconset/components';
 import MobileMenu from '@components/react/MobileMenu';
 
 interface Props {
   currentPathname: string;
+  locale?: SupportedLocale;
+  disableAlternates?: boolean;
 }
 
-const { currentPathname } = Astro.props;
-const activeProducts = await getAllProducts();
+const {
+  currentPathname,
+  locale = DEFAULT_LOCALE,
+  disableAlternates = false,
+} = Astro.props;
+
+const ui = getUiStrings(locale);
+const activeProducts = await getAllProducts(locale);
+const activeSolutions = await getAllSolutions(locale);
 
 const dynamicNavigation: NavItem[] = NAVIGATION.map((item) => {
-  if (item.href !== '/products/') return item;
-  return {
-    ...item,
-    children: [
-      {
-        name: 'All Product Lines',
-        href: '/products/',
-        description: 'Explore all active component and enclosure manufacturing programs.',
-      },
-      ...activeProducts.slice(0, 6).map((p) => ({
-        name: p.title,
-        href: `/products/${p.id}/`,
-        description: p.summary,
+  const localizedHref = localizePath(item.href, locale);
+  const localizedName = ui.navLabels[item.href] || item.name;
+
+  if (item.href === '/solutions/') {
+    return {
+      name: localizedName,
+      href: localizedHref,
+      children: [
+        {
+          name: locale === 'es' ? 'Resumen de Soluciones' : 'Solutions Overview',
+          href: localizePath('/solutions/', locale),
+          description:
+            locale === 'es'
+              ? 'Compare rutas OEM, ODM, suministro mayorista y componentes.'
+              : 'Compare OEM, ODM, wholesale, and standalone component routes.',
+        },
+        ...activeSolutions.map((s) => ({
+          name: s.data.title,
+          href: localizePath(`/solutions/${s.id}/`, locale),
+          description: s.data.summary,
+        })),
+      ],
+    };
+  }
+
+  if (item.href === '/products/') {
+    return {
+      name: localizedName,
+      href: localizedHref,
+      children: [
+        {
+          name: ui.allProductsLabel,
+          href: localizePath('/products/', locale),
+          description: ui.allProductsDesc,
+        },
+        ...activeProducts.slice(0, 6).map((p) => ({
+          name: p.title,
+          href: localizePath(`/products/${p.id}/`, locale),
+          description: p.summary,
+        })),
+      ],
+    };
+  }
+
+  if (item.href === '/quality/' && item.children) {
+    return {
+      name: localizedName,
+      href: localizedHref,
+      children: item.children.map((child) => ({
+        name: ui.footerLinkLabels[child.name] || child.name,
+        href: localizePath(child.href, locale),
+        description:
+          locale === 'es'
+            ? child.href === '/factory/'
+              ? 'Estaciones de trabajo y límites claros entre planta propia y socios.'
+              : child.href === '/quality/'
+                ? 'Cuatro puertas de control e informes dimensionales FAI/AQL.'
+                : child.href.includes('material')
+                  ? 'Certificados de colada y trazabilidad de aleaciones por lote.'
+                  : 'Declaraciones RoHS/REACH y coordinación con laboratorios SGS/TUV.'
+            : child.description,
       })),
-    ],
+    };
+  }
+
+  return {
+    name: localizedName,
+    href: localizedHref,
   };
 });
 
+const homeHref = localizePath('/', locale);
+const contactHref = localizePath('/contact/', locale);
+const basePath = stripLocalePrefix(currentPathname);
+
 function isActiveNav(href: string): boolean {
-  if (href === '/') return currentPathname === '/';
+  if (href === '/' || href === '/es/') {
+    return currentPathname === href;
+  }
   return currentPathname.startsWith(href);
 }
 ---
@@ -43,7 +119,7 @@ function isActiveNav(href: string): boolean {
     class="container mx-auto flex h-[72px] items-center justify-between px-4 sm:px-6 lg:px-8"
   >
     <!-- Brand Mark -->
-    <a href="/" class="flex items-center gap-3 shrink-0 group">
+    <a href={homeHref} class="flex items-center gap-3 shrink-0 group">
       <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white transition-colors group-hover:bg-brand-700">
         <Icon name="lucide:layers" class="h-5 w-5" />
       </div>
@@ -86,7 +162,7 @@ function isActiveNav(href: string): boolean {
               {hasChildren && item.children && (
                 <div
                   class={`invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${
-                    isMegaMenu ? 'w-[520px]' : 'w-80'
+                    isMegaMenu ? 'w-[540px]' : 'w-80'
                   }`}
                 >
                   <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
@@ -112,12 +188,12 @@ function isActiveNav(href: string): boolean {
                       ))}
                     </div>
                     <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs">
-                      <span class="text-slate-600">Have 2D PDF or 3D STEP drawings ready?</span>
+                      <span class="text-slate-600">{ui.megaMenuPrompt}</span>
                       <a
-                        href="/contact/"
+                        href={contactHref}
                         class="font-semibold text-brand-700 hover:text-brand-800 whitespace-nowrap"
                       >
-                        {UI_STRINGS.primaryCta} &rarr;
+                        {ui.primaryCta} &rarr;
                       </a>
                     </div>
                   </div>
@@ -129,21 +205,34 @@ function isActiveNav(href: string): boolean {
       }
     </div>
 
-    <!-- Right Controls: Optional Locale Switcher + Single Primary CTA -->
+    <!-- Right Controls: Locale Switcher + Single Primary CTA -->
     <div class="hidden lg:flex lg:items-center lg:gap-3 shrink-0">
       {
         ENABLED_LOCALES.length > 1 && (
-          <div class="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs">
+          <div
+            class="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 p-1 text-xs"
+            aria-label="Language switcher"
+          >
             {ENABLED_LOCALES.map((loc) => {
               const cfg = LOCALE_MAP[loc];
-              const cleanPath = currentPathname.startsWith('/') ? currentPathname : `/${currentPathname}`;
-              const target = `${cfg.prefix}${cleanPath}`;
+              const isCurrent = loc === locale;
+              const is404 = basePath.includes('404');
+              const target =
+                is404 || (disableAlternates && loc !== locale)
+                  ? localizePath('/', loc)
+                  : localizePath(basePath, loc);
               return (
                 <a
                   href={target}
-                  class="rounded px-1.5 py-0.5 font-medium text-slate-700 hover:bg-white hover:text-slate-900"
+                  hreflang={cfg.hreflang}
+                  aria-current={isCurrent ? 'true' : undefined}
+                  class={`rounded-md px-2 py-1 font-semibold transition-colors ${
+                    isCurrent
+                      ? 'bg-slate-900 text-white'
+                      : 'text-slate-700 hover:bg-white hover:text-slate-900'
+                  }`}
                 >
-                  {loc.toUpperCase()}
+                  {cfg.label}
                 </a>
               );
             })}
@@ -151,10 +240,10 @@ function isActiveNav(href: string): boolean {
         )
       }
       <a
-        href="/contact/"
+        href={contactHref}
         class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-brand-800 active:scale-[0.98]"
       >
-        <span>{UI_STRINGS.primaryCta}</span>
+        <span>{ui.primaryCta}</span>
         <Icon name="lucide:arrow-right" class="h-4 w-4" />
       </a>
     </div>
@@ -164,8 +253,8 @@ function isActiveNav(href: string): boolean {
       client:idle
       navigation={dynamicNavigation}
       currentPathname={currentPathname}
-      ctaHref="/contact/"
-      ctaLabel={UI_STRINGS.primaryCta}
+      ctaHref={contactHref}
+      ctaLabel={ui.primaryCta}
     />
   </nav>
 </header>
