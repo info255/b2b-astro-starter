@@ -5,6 +5,7 @@ import Footer from '@components/Footer.astro';
 import Breadcrumbs from '@components/Breadcrumbs.astro';
 import { SITE, getWhatsAppUrl } from '@data/site';
 import { DEFAULT_LOCALE, UI_STRINGS, getAlternateLinks } from '@data/i18n';
+import { isIndexingAllowed } from '@lib/indexing';
 import {
   buildOrganizationNode,
   buildWebSiteNode,
@@ -54,6 +55,8 @@ const jsonLdPayload = JSON.stringify({
 });
 
 const ga4Id = SITE.analytics.ga4MeasurementId;
+const indexingAllowed = isIndexingAllowed();
+const effectiveNoindex = noindex || !indexingAllowed;
 const quoteHref = currentPathname === '/contact/' ? '/contact/' : '#project-brief';
 const hasInlineRfq = !noindex && currentPathname !== '/privacy/' && currentPathname !== '/terms/';
 const resolvedQuoteHref = hasInlineRfq ? quoteHref : '/contact/';
@@ -70,8 +73,8 @@ const resolvedQuoteHref = hasInlineRfq ? quoteHref : '/contact/';
     <title>{title}</title>
     <meta name="description" content={description} />
 
-    {noindex ? (
-      <meta name="robots" content="noindex,follow" />
+    {effectiveNoindex ? (
+      <meta name="robots" content={noindex ? 'noindex,follow' : 'noindex,nofollow'} />
     ) : (
       <link rel="canonical" href={canonicalUrl} />
     )}

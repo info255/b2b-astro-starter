@@ -16,14 +16,20 @@ Production-ready, configuration-driven B2B foreign trade OEM/ODM website starter
 # Start local dev server
 npm run dev
 
-# Build static output to ./dist
+# Build staging output (default ALLOW_INDEXING=false / noindex safe lock)
 npm run build
+
+# Deploy directly to Cloudflare Pages via Wrangler CLI
+npm run deploy:cf
+
+# Run production build (ALLOW_INDEXING=true) + SEO compliance gate
+npm run verify:prod
 
 # Run Astro type & template check
 npm run check
 
-# Run automated B2B SEO & compliance gate on ./dist
-npm run audit:seo
+# Clone this starter into an isolated new B2B project
+python scripts/new_site.py --slug site-brand --brand "BRAND" --legal "Brand Industrial Co., Ltd." --domain "https://example.com"
 
 # Preview pending DeepSeek incremental translations (commercial pages)
 npm run i18n:dry-run

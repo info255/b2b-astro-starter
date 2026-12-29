@@ -6,9 +6,12 @@
 
 ## 一、开新站 10 步快速替换清单
 
-### 1. 复制仓库并配置域名
-1. 复制整个 `b2b-astro-starter` 文件夹为新项目目录（或推入新 GitHub 仓库）。
-2. 打开 `src/data/site.ts` 与 `astro.config.mjs`（以及 `gate-config.json`），将 `https://example-oem-factory.com` 替换为你的**正式 HTTPS 域名**（不带结尾斜杠）。
+### 1. 用一键脚本克隆为独立项目（多站隔离推荐方式）
+不要在 `b2b-astro-starter` 母版仓库里直接改业务！每开一个新项目，运行一行命令生成独立目录与独立 Git 仓库：
+```powershell
+python scripts/new_site.py --slug site-domi --brand "DOMI" --legal "Ningbo Domi Refrigeration Co., Ltd." --domain "https://domirefrigeration.com"
+```
+脚本会自动把新项目放到同级目录 `../site-domi/`，并自动隔离 `wrangler.toml` 项目名、`package.json` 名称、`site_url`、品牌名与全新 Git 仓库。
 
 ### 2. 替换品牌色与图标
 - 配色中心：[src/styles/global.css](src/styles/global.css) 顶部的 `@theme` 变量（`--color-brand-50` ~ `950` 与 `--color-accent-500/600`），改一处全局生效。
@@ -54,20 +57,38 @@
 
 ---
 
-## 二、部署到 Cloudflare Pages 与开启 RFQ 接收
+## 二、默认不开放索引锁（`noindex`）与 Cloudflare Pages 直推部署
 
-母版内置 Cloudflare Pages Function：[functions/api/rfq.ts](functions/api/rfq.ts)，**无需 WordPress 或第三方表单插件**，即可接收全站 RFQ 并附带 6 项归因字段（`source_page_url`、`first_touch_landing`、`first_touch_referrer`、`utm_source/medium/campaign`）。
+### 默认三层防收录保护（开发/改版期零风险）
+本母版默认处于 **`ALLOW_INDEXING=false`（不开放索引状态）**，即使直接推到线上也不怕未完工程或演示图被 Google 收录：
+1. **HTML Meta 层**：所有页面自动输出 `<meta name="robots" content="noindex,nofollow" />`。
+2. **`/robots.txt` 层**：默认返回 `User-agent: * / Disallow: /`。
+3. **Cloudflare 边缘响应头层**（[functions/_middleware.ts](functions/_middleware.ts)）：所有 `*.pages.dev` 预览域名**永久强制**返回 `X-Robots-Tag: noindex, nofollow`；绑定正式域名后只要没设 `ALLOW_INDEXING=true` 也同样拦截收录。
 
-1. 将代码推送到 GitHub / GitLab。
+### 方式 A：直接从本地命令行推到 Cloudflare Pages（无需先推 GitHub）
+```powershell
+# 首次登录一次 Cloudflare 账号
+npx wrangler login
+
+# 构建（默认带 noindex 安全锁）并直接推送到 Cloudflare Pages
+npm run build
+npm run deploy:cf
+```
+
+### 方式 B：连接 GitHub 自动构建（适合长期运营）
+1. 将独立项目推入对应 GitHub 仓库（如 `site-domi`）。
 2. 在 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → 连接你的仓库：
    - **Build command**: `npm run build`
    - **Build output directory**: `dist`
-   - **Environment variable (可选)**: `SITE_URL=https://yourdomain.com`
-3. 在 **Settings → Environment variables** 配置至少 1 路通知渠道（参考 [.dev.vars.example](.dev.vars.example)）：
+   - **Environment variable**: `SITE_URL=https://yourdomain.com`（正式上线前保持 `ALLOW_INDEXING=false` 或不填）
+3. 在 **Settings → Environment variables** 配置至少 1 路 RFQ 通知渠道（参考 [.dev.vars.example](.dev.vars.example)）：
    - **邮件通知（Resend）**：设置 `RESEND_API_KEY`、`RFQ_TO_EMAIL`、`RFQ_FROM_EMAIL`
    - **飞书机器人通知**：设置 `FEISHU_WEBHOOK_URL`
    - **通用 Webhook（n8n / Zapier / CRM）**：设置 `WEBHOOK_URL`
 4. 部署完成后，访问 `/contact/` 发送一条测试询盘，确认跳转 `/thank-you/` 且邮箱/飞书收到完整字段与首次着陆页归因数据。
+
+### 正式放行收录开关（全部图片与文案替换验收后执行）
+在 Cloudflare Pages → **Settings → Environment variables** 添加 **`ALLOW_INDEXING=true`** 并重新触发部署，三层防收录锁同步解除。
 
 ---
 
@@ -87,11 +108,10 @@
 
 ## 四、上线前自动化验收（必过零 FATAL 门禁）
 
-每次改完内容后，在项目根目录运行：
+每次改完内容准备正式上线前，在项目根目录运行生产态全量验收（自动以 `ALLOW_INDEXING=true` 构建并扫描）：
 
 ```powershell
-npm run build
-if ($LASTEXITCODE -eq 0) { npm run audit:seo }
+npm run verify:prod
 ```
 
 检查 [.scratch/seo-gate-report.md](.scratch/seo-gate-report.md)：
