@@ -1,0 +1,46 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+
+const title = `Page Not Found | ${SITE.brandName}`;
+const description = 'The requested page could not be found. Browse our OEM product lines, quality gates, or send your project brief directly.';
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/404.html"
+  noindex={true}
+>
+  <section class="py-24 bg-slate-50">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-2xl text-center">
+      <p class="text-xs font-bold uppercase tracking-wider text-brand-600">Error 404</p>
+      <h1 class="mt-2 text-3xl font-bold text-slate-900 sm:text-4xl">
+        Requested Page Not Found
+      </h1>
+      <p class="mt-4 text-base text-slate-600">
+        The URL you followed may have moved or been retired. Use the links below to reach our manufacturing capabilities or engineering desk.
+      </p>
+      <div class="mt-8 flex flex-wrap justify-center gap-4">
+        <a
+          href="/"
+          class="rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+        >
+          Return to Homepage
+        </a>
+        <a
+          href="/products/"
+          class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+        >
+          Explore Product Lines
+        </a>
+        <a
+          href="/contact/"
+          class="rounded-lg border border-slate-300 bg-white px-5 py-2.5 text-sm font-semibold text-slate-700 hover:bg-slate-100"
+        >
+          Send Project Brief
+        </a>
+      </div>
+    </div>
+  </section>
+</BaseLayout>

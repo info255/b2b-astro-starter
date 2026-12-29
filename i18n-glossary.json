@@ -1,0 +1,76 @@
+{
+  "locked_terms": [
+    "APEXFORGE",
+    "ISO 2768-mK",
+    "6061-T6",
+    "7075-T6",
+    "5052-H32",
+    "SUS304",
+    "SUS316L",
+    "ADC12",
+    "A380",
+    "CMM",
+    "DFM",
+    "FAI",
+    "AQL",
+    "RoHS",
+    "REACH",
+    "FOB Ningbo",
+    "EXW",
+    "CIF",
+    "DDP",
+    "OEM",
+    "ODM",
+    "STEP",
+    "IGES",
+    "GD&T",
+    "PEM"
+  ],
+  "locales": {
+    "es": {
+      "language_name": "Spanish (Neutral B2B / Industrial Latin America & Spain)",
+      "glossary": {
+        "CNC machining": "mecanizado CNC",
+        "sheet metal enclosure": "envolvente de chapa metálica",
+        "die casting": "fundición a presión",
+        "surface finish": "acabado superficial",
+        "anodizing": "anodizado",
+        "powder coating": "recubrimiento en polvo",
+        "first-article inspection": "inspección de primer artículo (FAI)",
+        "mill certificate": "certificado de calidad de materia prima",
+        "request a quote": "solicitar cotización",
+        "lead time": "plazo de entrega"
+      }
+    },
+    "de": {
+      "language_name": "German (Industrial Engineering / DACH B2B)",
+      "glossary": {
+        "CNC machining": "CNC-Bearbeitung",
+        "sheet metal enclosure": "Blechgehäuse",
+        "die casting": "Druckguss",
+        "surface finish": "Oberflächenbehandlung",
+        "anodizing": "Eloxieren",
+        "powder coating": "Pulverbeschichtung",
+        "first-article inspection": "Erstmusterprüfung (FAI)",
+        "mill certificate": "Werksprüfzeugnis",
+        "request a quote": "Angebot anfordern",
+        "lead time": "Lieferzeit"
+      }
+    },
+    "fr": {
+      "language_name": "French (Industrial B2B / EU)",
+      "glossary": {
+        "CNC machining": "usinage CNC",
+        "sheet metal enclosure": "boîtier en tôlerie",
+        "die casting": "moulage sous pression",
+        "surface finish": "traitement de surface",
+        "anodizing": "anodisation",
+        "powder coating": "thermolaquage",
+        "first-article inspection": "contrôle premier article (FAI)",
+        "mill certificate": "certificat matière",
+        "request a quote": "demander un devis",
+        "lead time": "délai de fabrication"
+      }
+    }
+  }
+}

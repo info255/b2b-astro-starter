@@ -1,0 +1,100 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import MediaImage from '@components/MediaImage.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getAllProducts } from '@lib/content';
+import { buildWebPageNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+const products = await getAllProducts();
+
+const title = 'OEM Product Lines: CNC, Sheet Metal, Die Casting | APEXFORGE';
+const description =
+  'Browse precision CNC machined parts, custom sheet metal enclosures, die-cast aluminum housings, and kitted OEM sub-assemblies.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Products', path: '/products/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/products/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/products/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+        Manufacturing Catalog
+      </p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+        Metal Component &amp; Enclosure Manufacturing Programs
+      </h1>
+      <p class="mt-4 text-base text-slate-300 leading-relaxed">
+        Every category below supports custom OEM tolerances, RoHS/REACH material compliance, and export-ready packaging from our Ningbo facility.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        {products.map((product) => (
+          <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <MediaImage
+              media={product.heroMedia}
+              width={800}
+              height={450}
+              class="h-56 w-full object-cover"
+            />
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <span class="text-xs font-semibold uppercase tracking-wider text-accent-600">
+                  {product.category}
+                </span>
+                <h2 class="mt-2 text-2xl font-bold text-slate-900">{product.title}</h2>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                  {product.summary}
+                </p>
+                <div class="mt-4 flex flex-wrap gap-2">
+                  {product.materials.slice(0, 3).map((mat) => (
+                    <span class="rounded-md bg-slate-100 px-2.5 py-1 text-xs text-slate-700">
+                      {mat}
+                    </span>
+                  ))}
+                </div>
+              </div>
+              <div class="mt-6 border-t border-slate-100 pt-4">
+                <a
+                  href={`/products/${product.id}/`}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                >
+                  <span>Review {product.title} Capabilities</span>
+                  <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <RfqSection
+    heading="Need Mixed-Process Metalwork Quoted Together?"
+    subtitle="Send your assembly BOM or part drawings to receive itemized pricing across machining, sheet metal, casting, and kitting."
+    formLocation="products_hub"
+  />
+</BaseLayout>

@@ -1,0 +1,13 @@
+# Cloudflare Pages Environment Variables Example
+# Copy to .dev.vars for local wrangler testing, or configure in Cloudflare Pages Dashboard -> Settings -> Environment Variables.
+
+# Option A: Resend Email Delivery
+RESEND_API_KEY=""
+RFQ_TO_EMAIL="rfq@example-oem-factory.com"
+RFQ_FROM_EMAIL="RFQ Desk <noreply@example-oem-factory.com>"
+
+# Option B: Feishu Custom Bot Webhook
+FEISHU_WEBHOOK_URL=""
+
+# Option C: Generic JSON Webhook (n8n / Zapier / Make / CRM)
+WEBHOOK_URL=""

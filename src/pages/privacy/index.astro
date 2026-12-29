@@ -1,0 +1,61 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+import { buildWebPageNode } from '@lib/schema';
+
+const title = `Privacy Policy | ${SITE.brandName}`;
+const description =
+  'Privacy policy explaining how business contact information, technical project briefs, and attribution cookies are handled by Apex Precision Components Co., Ltd.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Privacy Policy', path: '/privacy/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: '/privacy/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/privacy/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl b2b-prose">
+      <h1>Privacy Policy</h1>
+      <p>
+        This website is operated by <strong>{SITE.legalName}</strong> ({SITE.brandName}), located at {SITE.address.fullFormatted}.
+      </p>
+
+      <h2>1. Business Inquiry Data We Collect</h2>
+      <p>
+        When you submit a project brief or RFQ form, we collect the business contact details you enter (full name, work email, destination market, company name, telephone/WhatsApp, and technical project specifications) solely to evaluate manufacturability, issue quotations, and coordinate sample or production orders.
+      </p>
+
+      <h2>2. Attribution &amp; Local Storage</h2>
+      <p>
+        We store non-sensitive first-touch landing page URLs, referrer domains, and UTM campaign parameters in your browser's local storage so our engineering desk understands which capability page prompted your inquiry. We do not sell or broker visitor data to third-party ad networks.
+      </p>
+
+      <h2>3. Confidentiality of Drawings &amp; Specifications</h2>
+      <p>
+        Technical files, STEP models, and BOM specifications shared via email or inquiry links are used exclusively for DFM analysis and quotation. Mutual NDAs are executed on request before proprietary files are exchanged.
+      </p>
+
+      <h2>4. Data Access &amp; Deletion Requests</h2>
+      <p>
+        To update or delete inquiry records held by our team, email{' '}
+        <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a>.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

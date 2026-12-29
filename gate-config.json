@@ -1,0 +1,56 @@
+{
+  "site_url": "https://example-oem-factory.com",
+  "require_english_only": true,
+  "allowed_cjk_terms": [],
+  "require_trailing_slash": true,
+  "max_title_len": 65,
+  "min_desc_len": 110,
+  "max_desc_len": 165,
+  "warn_image_kb": 300,
+  "fatal_image_kb": 1024,
+  "exclude_dirs": [
+    ".git",
+    ".astro",
+    ".scratch",
+    "node_modules",
+    "assets",
+    "uploads",
+    "_astro"
+  ],
+  "noindex_allowed_paths": [
+    "/thank-you/",
+    "/404.html",
+    "/404/"
+  ],
+  "contact_paths": [
+    "/contact/"
+  ],
+  "forbidden_path_prefixes": [
+    "/rfq",
+    "/capabilities",
+    "/facilities",
+    "/use-cases",
+    "/documentation"
+  ],
+  "forbidden_keywords": [
+    "Lorem ipsum",
+    "AstroFlow"
+  ],
+  "unverified_patterns": [],
+  "forbid_aggregate_rating": true,
+  "placeholder_patterns": [
+    "\\[PLACEHOLDER[^\\]]*\\]",
+    "\\[YOUR_[A-Z0-9_]+\\]",
+    "\\bLorem ipsum\\b",
+    "\\bTBD\\b",
+    "\\bTODO\\b",
+    "INSERT_[A-Z0-9_]+"
+  ],
+  "generic_anchors": [
+    "click here",
+    "learn more",
+    "read more",
+    "here",
+    "more"
+  ]
+}

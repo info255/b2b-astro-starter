@@ -1,0 +1,90 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import MediaImage from '@components/MediaImage.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getAllBlogPosts } from '@lib/content';
+import { buildWebPageNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+const posts = await getAllBlogPosts();
+
+const title = 'OEM Sourcing & Engineering Blog | APEXFORGE';
+const description =
+  'Practical technical briefs on preparing OEM CAD packages, tolerance stack-ups, surface finishing masking, and pre-shipment QC checkpoints.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Blog', path: '/blog/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/blog/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/blog/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+        Engineering &amp; Sourcing Guides
+      </p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+        Practical Sourcing Notes for OEM Mechanical Buyers
+      </h1>
+      <p class="mt-4 text-base text-slate-300 leading-relaxed">
+        Field-tested checklists covering drawing packages, tolerance allocation, finishing protection, and incoming quality gates.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        {posts.map((post) => (
+          <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+            <MediaImage
+              media={post.heroMedia}
+              width={800}
+              height={450}
+              class="h-52 w-full object-cover"
+            />
+            <div class="flex flex-1 flex-col justify-between p-6">
+              <div>
+                <p class="text-xs font-semibold uppercase tracking-wider text-accent-600">
+                  {post.category} &middot; {post.pubDate}
+                </p>
+                <h2 class="mt-2 text-xl font-bold text-slate-900">{post.title}</h2>
+                <p class="mt-2 text-sm text-slate-600 leading-relaxed">{post.summary}</p>
+                <p class="mt-3 text-xs text-slate-500">
+                  By {post.authorName}, {post.authorRole}
+                </p>
+              </div>
+              <div class="mt-6 border-t border-slate-100 pt-4">
+                <a
+                  href={`/blog/${post.id}/`}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                >
+                  <span>Read {post.title}</span>
+                  <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <RfqSection formLocation="blog_index" />
+</BaseLayout>

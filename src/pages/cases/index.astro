@@ -1,0 +1,129 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getImageAsset } from '@lib/images';
+import { buildWebPageNode } from '@lib/schema';
+
+const cases = (await getCollection('cases')).sort((a, b) => a.data.order - b.data.order);
+
+const title = 'Verified OEM & ODM Project Case Studies | APEXFORGE';
+const description =
+  'Five-part anonymized engineering case studies showing how CNC machining, sheet metal, die casting, and QC gates resolve real B2B sourcing issues.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Verified Project Cases', path: '/cases/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/cases/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/cases/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+        NDA-Safe Project Documentation
+      </p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+        OEM &amp; ODM Manufacturing Case Studies, Documented in Five Parts
+      </h1>
+      <p class="mt-4 text-base text-slate-300 leading-relaxed">
+        Every case below documents the engineering challenge, process routing, verification gate, and export delivery outcome while respecting customer NDA boundaries.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
+      {cases.map((c) => {
+        const img = getImageAsset(c.data.image);
+        return (
+          <article class="overflow-hidden rounded-2xl border border-slate-200 bg-slate-50/70">
+            <div class="grid grid-cols-1 lg:grid-cols-12">
+              <div class="lg:col-span-4">
+                <Image
+                  src={img}
+                  alt={c.data.imageAlt}
+                  width={720}
+                  height={520}
+                  format="webp"
+                  quality={78}
+                  class="h-64 w-full object-cover lg:h-full"
+                />
+              </div>
+              <div class="lg:col-span-8 p-6 sm:p-8 space-y-5">
+                <div class="flex flex-wrap items-center gap-2 text-xs font-semibold">
+                  <span class="rounded-full bg-brand-100 px-3 py-1 text-brand-800">
+                    {c.data.programType}
+                  </span>
+                  <span class="rounded-full bg-slate-200 px-3 py-1 text-slate-800">
+                    {c.data.buyerRegion}
+                  </span>
+                  <span class="rounded-full bg-accent-100 px-3 py-1 text-accent-700">
+                    {c.data.industry}
+                  </span>
+                </div>
+
+                <div>
+                  <h2 class="text-2xl font-bold text-slate-900">{c.data.title}</h2>
+                  <p class="mt-2 text-sm text-slate-600">{c.data.summary}</p>
+                </div>
+
+                <div class="grid grid-cols-1 gap-4 sm:grid-cols-2">
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-brand-700">
+                      1. Sourcing Challenge
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.data.challenge}</p>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-brand-700">
+                      2. Engineering Approach
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.data.engineeringApproach}</p>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-accent-700">
+                      3. Verification Gate
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.data.verificationGate}</p>
+                  </div>
+                  <div class="rounded-xl border border-slate-200 bg-white p-4">
+                    <h3 class="text-xs font-bold uppercase tracking-wider text-accent-700">
+                      4. Delivery Outcome
+                    </h3>
+                    <p class="mt-1.5 text-sm text-slate-700">{c.data.deliveryOutcome}</p>
+                  </div>
+                </div>
+
+                <p class="text-xs text-slate-500">
+                  <strong>5. Confidentiality Scope:</strong> {c.data.nonProprietaryNote}
+                </p>
+              </div>
+            </div>
+          </article>
+        );
+      })}
+    </div>
+  </section>
+
+  <RfqSection
+    heading="Request Non-Proprietary Sample Photos or NDA Scope Review"
+    formLocation="cases_page"
+  />
+</BaseLayout>

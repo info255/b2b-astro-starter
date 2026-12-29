@@ -1,0 +1,48 @@
+---
+import { Image } from 'astro:assets';
+import { getImageAsset } from '@lib/images';
+import type { MediaSource } from '@lib/wordpress';
+
+interface Props {
+  media: MediaSource;
+  width: number;
+  height: number;
+  class?: string;
+  fetchpriority?: 'high' | 'low' | 'auto';
+}
+
+const {
+  media,
+  width,
+  height,
+  class: className = '',
+  fetchpriority = 'auto',
+} = Astro.props;
+---
+
+{
+  media.kind === 'local' ? (
+    <Image
+      src={getImageAsset(media.key)}
+      alt={media.alt}
+      width={width}
+      height={height}
+      format="webp"
+      quality={78}
+      fetchpriority={fetchpriority}
+      decoding="async"
+      class={className}
+    />
+  ) : (
+    <img
+      src={media.src}
+      alt={media.alt}
+      width={media.width || width}
+      height={media.height || height}
+      loading={fetchpriority === 'high' ? 'eager' : 'lazy'}
+      fetchpriority={fetchpriority}
+      decoding="async"
+      class={className}
+    />
+  )
+}

@@ -1,0 +1,56 @@
+---
+import BaseLayout from '@layouts/BaseLayout.astro';
+import { SITE } from '@data/site';
+import { buildWebPageNode } from '@lib/schema';
+
+const title = `Terms & NDA Policy | ${SITE.brandName}`;
+const description =
+  'Commercial quotation terms, tooling ownership boundaries, NDA protection, and website usage policy for Apex Precision Components Co., Ltd.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Terms & NDA Policy', path: '/terms/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: '/terms/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/terms/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-3xl b2b-prose">
+      <h1>Terms of Use &amp; Commercial Boundaries</h1>
+      <p>
+        These terms govern access to this website operated by <strong>{SITE.legalName}</strong>.
+      </p>
+
+      <h2>1. Informational Estimates vs. Binding Quotations</h2>
+      <p>
+        Capability ranges, finishing descriptions, and sample lead-time references on this website are informational. Binding pricing, MOQ, tolerances, and delivery schedules are established only in written proforma quotations or executed purchase orders referencing specific drawing revisions.
+      </p>
+
+      <h2>2. Tooling &amp; Intellectual Property</h2>
+      <p>
+        Customer-funded dedicated fixtures, dies, and casting molds are recorded as customer assets and used exclusively for authorized purchase orders. Proprietary CAD models and test specifications remain the intellectual property of the submitting buyer.
+      </p>
+
+      <h2>3. NDA Execution</h2>
+      <p>
+        Bilateral non-disclosure agreements may be executed prior to sharing proprietary technical packages. Contact{' '}
+        <a href={`mailto:${SITE.contact.email}`}>{SITE.contact.email}</a> to request our standard NDA or submit your corporate template.
+      </p>
+    </div>
+  </section>
+</BaseLayout>

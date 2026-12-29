@@ -1,0 +1,532 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
+import MediaImage from '@components/MediaImage.astro';
+import ProjectSelector from '@components/react/ProjectSelector';
+import RfqSection from '@components/RfqSection.astro';
+import { HOME_DATA } from '@data/home';
+import { SITE, getWhatsAppUrl } from '@data/site';
+import { getAllBlogPosts, getAllProducts } from '@lib/content';
+import { getImageAsset } from '@lib/images';
+import { buildWebPageNode, buildFaqNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+const products = await getAllProducts();
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+const posts = (await getAllBlogPosts()).slice(0, 2);
+
+const heroImg = getImageAsset(HOME_DATA.hero.image);
+const videoPosterImg = getImageAsset(SITE.factoryVideo.posterImage);
+
+const activeProductSummaries = products.map((p) => ({
+  id: p.id,
+  title: p.title,
+  category: p.category,
+  summary: p.summary,
+}));
+
+const schemaNodes: Record<string, unknown>[] = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: '/',
+    title: HOME_DATA.seo.title,
+    description: HOME_DATA.seo.description,
+  }),
+];
+const faqNode = buildFaqNode(HOME_DATA.faqs);
+if (faqNode) schemaNodes.push(faqNode);
+---
+
+<BaseLayout
+  title={HOME_DATA.seo.title}
+  description={HOME_DATA.seo.description}
+  canonicalPath="/"
+  schemaNodes={schemaNodes}
+>
+  <!-- 1. Asymmetric Split Hero (Viewport-fitted, <= 4 text elements) -->
+  <section class="bg-slate-950 text-white">
+    <div class="container mx-auto px-4 pt-12 pb-16 sm:px-6 lg:px-8 lg:pt-16 lg:pb-20">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-6">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
+            {HOME_DATA.hero.eyebrow}
+          </p>
+          <h1 class="mt-4 text-3xl font-bold leading-[1.12] tracking-tight text-white sm:text-5xl">
+            {HOME_DATA.hero.h1}
+          </h1>
+          <p class="mt-5 max-w-[54ch] text-base leading-relaxed text-slate-300 sm:text-lg">
+            {HOME_DATA.hero.subtitle}
+          </p>
+          <div class="mt-8 flex flex-wrap gap-3.5">
+            <a
+              href={HOME_DATA.hero.primaryCta.href}
+              class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-brand-700 px-6 py-3.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-brand-600 active:scale-[0.98]"
+            >
+              <span>{HOME_DATA.hero.primaryCta.label}</span>
+              <Icon name="lucide:arrow-right" class="h-4 w-4" />
+            </a>
+            <a
+              href={HOME_DATA.hero.secondaryCta.href}
+              class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg border border-slate-600 bg-slate-900 px-6 py-3.5 text-sm font-semibold text-slate-100 transition-colors hover:border-slate-400 hover:bg-slate-800"
+            >
+              <span>{HOME_DATA.hero.secondaryCta.label}</span>
+            </a>
+          </div>
+        </div>
+
+        <div class="lg:col-span-6">
+          <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900">
+            <Image
+              src={heroImg}
+              alt={HOME_DATA.hero.imageAlt}
+              width={1200}
+              height={760}
+              format="webp"
+              quality={78}
+              fetchpriority="high"
+              decoding="async"
+              class="h-72 w-full object-cover sm:h-96"
+            />
+            <div class="flex items-center justify-between border-t border-slate-800 px-4 py-3 text-xs text-slate-300">
+              <span>{SITE.legalName}</span>
+              <span class="font-medium text-brand-300">{HOME_DATA.hero.facilityBadge}</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- 2. Operational KPI Anchor Strip -->
+    <div class="border-t border-slate-800 bg-slate-900/90">
+      <div class="container mx-auto px-4 py-6 sm:px-6 lg:px-8">
+        <dl class="grid grid-cols-1 gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          {HOME_DATA.kpiStrip.map((kpi) => (
+            <div class="border-l-2 border-brand-600 pl-4">
+              <dt class="text-xs font-medium text-slate-400">{kpi.label}</dt>
+              <dd class="mt-1 text-sm font-semibold text-white">{kpi.value}</dd>
+            </div>
+          ))}
+        </dl>
+      </div>
+    </div>
+  </section>
+
+  <!-- 3. Why Engineering Buyers Consolidate Vendors (Pain-Point Resolution Grid) -->
+  <section class="bg-white py-16 sm:py-20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          {HOME_DATA.painPoints.heading}
+        </h2>
+        <p class="mt-3 text-base text-slate-600 leading-relaxed">
+          {HOME_DATA.painPoints.lead}
+        </p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-8 md:grid-cols-2">
+        {HOME_DATA.painPoints.items.map((item) => (
+          <div class="border-t-2 border-slate-900 pt-5">
+            <h3 class="text-lg font-bold text-slate-900">{item.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{item.detail}</p>
+            <p class="mt-3 inline-flex items-center gap-2 text-xs font-semibold text-brand-700">
+              <Icon name="lucide:check-circle-2" class="h-4 w-4 shrink-0" />
+              <span>{item.resolution}</span>
+            </p>
+          </div>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 4. Product & Manufacturing Lines (from Unified Content Layer) -->
+  <section class="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-brand-700">
+            Product &amp; Process Lines
+          </p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Industrial Components, Enclosures &amp; Sub-Assemblies
+          </h2>
+          <p class="mt-2 text-base text-slate-600">
+            Explore our core manufacturing programs built from customer CAD or adapted enclosure platforms.
+          </p>
+        </div>
+        <a
+          href="/products/"
+          class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-brand-700 hover:text-brand-800"
+        >
+          <span>View All Product Lines</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 md:grid-cols-2 lg:grid-cols-4">
+        {products.map((product) => (
+          <article class="flex flex-col overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xs transition-shadow hover:shadow-md">
+            <MediaImage
+              media={product.heroMedia}
+              width={640}
+              height={420}
+              class="h-44 w-full object-cover"
+            />
+            <div class="flex flex-1 flex-col justify-between p-5">
+              <div>
+                <span class="text-xs font-semibold text-brand-700">
+                  {product.category}
+                </span>
+                <h3 class="mt-1 text-lg font-bold text-slate-900">
+                  {product.title}
+                </h3>
+                <p class="mt-2 text-sm leading-relaxed text-slate-600">
+                  {product.summary}
+                </p>
+              </div>
+              <div class="mt-5 border-t border-slate-100 pt-3">
+                <a
+                  href={`/products/${product.id}/`}
+                  class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                >
+                  <span>Inspect {product.title} Specs</span>
+                  <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                </a>
+              </div>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 5. Interactive Guided Route Selector & Industry Matrix -->
+  <section class="border-t border-slate-200 bg-white py-16 sm:py-20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl mb-8">
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          Match Your Application to the Right Manufacturing Route
+        </h2>
+        <p class="mt-2 text-base text-slate-600">
+          Use the guided selector to scope your process and pre-fill the RFQ brief, or scan the industry matrix.
+        </p>
+      </div>
+
+      <ProjectSelector client:visible activeProducts={activeProductSummaries} />
+    </div>
+  </section>
+
+  <!-- 6. Commercial Route Comparison Table & Solutions Links -->
+  <section class="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          {HOME_DATA.comparison.heading}
+        </h2>
+        <p class="mt-2 text-base text-slate-600">{HOME_DATA.comparison.lead}</p>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        {solutions.map((sol) => (
+          <a
+            href={`/solutions/${sol.id}/`}
+            class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-5 transition-colors hover:border-brand-600"
+          >
+            <div>
+              <h3 class="text-base font-bold text-slate-900">{sol.data.title}</h3>
+              <p class="mt-1.5 text-xs leading-relaxed text-slate-600">{sol.data.summary}</p>
+            </div>
+            <span class="mt-4 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700">
+              <span>Review {sol.data.title} Route</span>
+              <Icon name="lucide:arrow-right" class="h-3.5 w-3.5" />
+            </span>
+          </a>
+        ))}
+      </div>
+
+      <div class="mt-8 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">
+            Route Comparison: OEM Custom vs ODM Adapted vs Component Supply
+          </caption>
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-semibold">Evaluation Factor</th>
+              <th scope="col" class="px-5 py-4 font-semibold">OEM Custom Program</th>
+              <th scope="col" class="px-5 py-4 font-semibold">ODM Adapted Enclosure</th>
+              <th scope="col" class="px-5 py-4 font-semibold">Component Supply</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {HOME_DATA.comparison.rows.map((row) => (
+              <tr class="hover:bg-slate-50/80">
+                <th scope="row" class="px-5 py-4 font-semibold text-slate-900">
+                  {row.dimension}
+                </th>
+                <td class="px-5 py-4 text-slate-700">{row.oem}</td>
+                <td class="px-5 py-4 text-slate-700">{row.odm}</td>
+                <td class="px-5 py-4 text-slate-700">{row.component}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <!-- 7. Ningbo Factory Walkthrough Bento & Video Slot -->
+  <section class="border-t border-slate-800 bg-slate-950 py-16 text-white sm:py-20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div class="max-w-2xl">
+          <p class="text-xs font-semibold uppercase tracking-[0.16em] text-brand-300">
+            {HOME_DATA.factoryWalkthrough.eyebrow}
+          </p>
+          <h2 class="mt-2 text-2xl font-bold tracking-tight text-white sm:text-3xl">
+            {HOME_DATA.factoryWalkthrough.heading}
+          </h2>
+          <p class="mt-2 text-base text-slate-300">
+            {HOME_DATA.factoryWalkthrough.lead}
+          </p>
+        </div>
+        <a
+          href="/factory/"
+          class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-brand-300 hover:text-white"
+        >
+          <span>Full Factory &amp; Equipment Tour</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-12">
+        <!-- Featured Video / Plant Tour Slot -->
+        <div class="overflow-hidden rounded-xl border border-slate-800 bg-slate-900 lg:col-span-6">
+          {SITE.factoryVideo.enabled && SITE.factoryVideo.youtubeEmbedUrl ? (
+            <div class="aspect-video w-full">
+              <iframe
+                src={SITE.factoryVideo.youtubeEmbedUrl}
+                title={SITE.factoryVideo.title}
+                loading="lazy"
+                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                allowfullscreen
+                class="h-full w-full border-0"
+              ></iframe>
+            </div>
+          ) : (
+            <Image
+              src={videoPosterImg}
+              alt={SITE.factoryVideo.posterAlt}
+              width={900}
+              height={540}
+              format="webp"
+              quality={78}
+              class="h-64 w-full object-cover sm:h-72"
+            />
+          )}
+          <div class="p-6">
+            <h3 class="text-lg font-bold text-white">{SITE.factoryVideo.title}</h3>
+            <p class="mt-1.5 text-sm text-slate-300">{SITE.inHouseScope}</p>
+            <div class="mt-4 flex flex-wrap gap-4 text-xs">
+              <a href="/factory/" class="font-semibold text-brand-300 hover:text-white">
+                Inspect 8-Stage Routing &rarr;
+              </a>
+              <a href="/cases/" class="font-semibold text-slate-300 hover:text-white">
+                Browse Verified Cases &rarr;
+              </a>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3 Workstation Cards -->
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-3 lg:col-span-6 lg:grid-cols-1">
+          {HOME_DATA.factoryWalkthrough.cards.map((card) => {
+            const img = getImageAsset(card.image);
+            return (
+              <div class="flex flex-col overflow-hidden rounded-xl border border-slate-800 bg-slate-900 sm:flex-row">
+                <Image
+                  src={img}
+                  alt={card.alt}
+                  width={360}
+                  height={240}
+                  format="webp"
+                  quality={78}
+                  class="h-36 w-full object-cover sm:h-auto sm:w-40 shrink-0"
+                />
+                <div class="p-4">
+                  <h3 class="text-base font-bold text-white">{card.title}</h3>
+                  <p class="mt-1 text-xs leading-relaxed text-slate-300">{card.caption}</p>
+                </div>
+              </div>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 8. Procurement Guide & Six Brief Inputs -->
+  <section class="bg-white py-16 sm:py-20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="max-w-2xl">
+        <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+          {HOME_DATA.procurementGuide.heading}
+        </h2>
+        <p class="mt-2 text-base text-slate-600">{HOME_DATA.procurementGuide.lead}</p>
+      </div>
+
+      <div class="mt-10 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {HOME_DATA.procurementGuide.pillars.map((pillar) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+            <h3 class="text-lg font-bold text-slate-900">{pillar.title}</h3>
+            <p class="mt-2 text-sm leading-relaxed text-slate-600">{pillar.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <div class="mt-12 rounded-xl border border-slate-200 bg-slate-50 p-6 sm:p-8">
+        <h3 class="text-xl font-bold text-slate-900">
+          Six Practical Inputs for Your First Project Brief
+        </h3>
+        <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          {HOME_DATA.procurementGuide.sixInputs.map((inp) => (
+            <div class="rounded-lg border border-slate-200 bg-white p-4">
+              <span class="text-xs font-bold text-brand-700">INPUT {inp.num}</span>
+              <p class="mt-1 text-sm font-bold text-slate-900">{inp.title}</p>
+              <p class="mt-1 text-xs leading-relaxed text-slate-600">{inp.detail}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 9. Export Specialists & Buyer Feedback -->
+  <section class="border-t border-slate-200 bg-slate-50 py-16 sm:py-20">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+        <div class="max-w-2xl">
+          <h2 class="text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">
+            Meet Your Ningbo Engineering &amp; Export Desk
+          </h2>
+          <p class="mt-2 text-base text-slate-600">
+            Work directly with technical coordinators responsible for DFM review, inspection records, and container dispatch.
+          </p>
+        </div>
+        <a
+          href="/about/"
+          class="inline-flex items-center gap-1.5 whitespace-nowrap text-sm font-semibold text-brand-700 hover:text-brand-800"
+        >
+          <span>Meet the Ningbo Engineering Team</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+
+      <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-3">
+        {SITE.specialists.map((person) => {
+          const img = getImageAsset(person.image);
+          return (
+            <div class="overflow-hidden rounded-xl border border-slate-200 bg-white">
+              <Image
+                src={img}
+                alt={person.imageAlt}
+                width={640}
+                height={400}
+                format="webp"
+                quality={78}
+                class="h-48 w-full object-cover"
+              />
+              <div class="p-5">
+                <h3 class="text-base font-bold text-slate-900">{person.name}</h3>
+                <p class="text-xs font-semibold text-brand-700">{person.role}</p>
+                <p class="mt-2 text-xs leading-relaxed text-slate-600">{person.focus}</p>
+                <div class="mt-4 flex items-center gap-4 border-t border-slate-100 pt-3 text-xs font-semibold">
+                  <a href={`mailto:${person.email}`} class="text-brand-700 hover:text-brand-800">
+                    Direct Email
+                  </a>
+                  <a
+                    href={getWhatsAppUrl(`Hello ${person.name}, I have a project question.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    class="text-emerald-700 hover:text-emerald-800"
+                  >
+                    WhatsApp Desk
+                  </a>
+                </div>
+              </div>
+            </div>
+          );
+        })}
+      </div>
+
+      <!-- Representative OEM Program Feedback (<= 3 lines, no em-dashes) -->
+      <div class="mt-12 grid grid-cols-1 gap-6 lg:grid-cols-3">
+        {HOME_DATA.buyerFeedback.map((fb) => (
+          <blockquote class="flex flex-col justify-between rounded-xl border border-slate-200 bg-white p-6">
+            <p class="text-sm leading-relaxed text-slate-700">
+              &ldquo;{fb.quote}&rdquo;
+            </p>
+            <footer class="mt-4 border-t border-slate-100 pt-3 text-xs font-semibold text-slate-900">
+              {fb.attribution}
+            </footer>
+          </blockquote>
+        ))}
+      </div>
+    </div>
+  </section>
+
+  <!-- 10. Engineering Notes + Buyer FAQ -->
+  {posts.length > 0 && (
+    <section class="border-t border-slate-200 bg-white py-16">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+        <div class="flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <div>
+            <h2 class="text-2xl font-bold tracking-tight text-slate-900">
+              Sourcing &amp; Engineering Notes
+            </h2>
+            <p class="mt-1 text-sm text-slate-600">
+              Practical checklists before releasing CAD packages or authorizing mass production.
+            </p>
+          </div>
+          <a
+            href="/blog/"
+            class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+          >
+            <span>Browse All Engineering Notes</span>
+            <Icon name="lucide:arrow-right" class="h-4 w-4" />
+          </a>
+        </div>
+
+        <div class="mt-8 grid grid-cols-1 gap-6 md:grid-cols-2">
+          {posts.map((post) => (
+            <article class="flex flex-col justify-between rounded-xl border border-slate-200 bg-slate-50 p-6">
+              <div>
+                <span class="text-xs font-semibold text-brand-700">
+                  {post.category} &middot; {post.pubDate}
+                </span>
+                <h3 class="mt-2 text-lg font-bold text-slate-900">{post.title}</h3>
+                <p class="mt-2 text-sm text-slate-600">{post.summary}</p>
+              </div>
+              <a
+                href={`/blog/${post.id}/`}
+                class="mt-5 inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+              >
+                <span>Read {post.title}</span>
+                <Icon name="lucide:arrow-right" class="h-4 w-4" />
+              </a>
+            </article>
+          ))}
+        </div>
+      </div>
+    </section>
+  )}
+
+  <FaqAccordion faqs={HOME_DATA.faqs} />
+
+  <!-- 11. Embedded Full-Width B2B RFQ -->
+  <RfqSection
+    heading="Start Your OEM Component or Enclosure Brief"
+    subtitle={`Reach ${SITE.legalName} engineering coordinators directly with your drawings, material specs, and target market.`}
+    formLocation="homepage_bottom"
+  />
+</BaseLayout>

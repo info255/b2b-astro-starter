@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { HOME_DATA } from '@data/home';
+import { getImageAsset } from '@lib/images';
+import { buildWebPageNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+const solutions = (await getCollection('solutions')).sort((a, b) => a.data.order - b.data.order);
+
+const title = 'OEM, ODM & Wholesale Manufacturing Solutions | APEXFORGE';
+const description =
+  'Compare build-to-print OEM machining, ODM enclosure adaptation, scheduled wholesale supply, and standalone metal component programs.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Solutions', path: '/solutions/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/solutions/',
+    title,
+    description,
+  }),
+];
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/solutions/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+      <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+        Commercial Programs
+      </p>
+      <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+        Manufacturing Engagement Routes Matched to Your Supply Chain
+      </h1>
+      <p class="mt-4 text-base text-slate-300 leading-relaxed">
+        Whether your engineering team provides locked 2D/3D CAD prints or needs an adapted industrial enclosure platform, select the commercial route that aligns tooling, sampling, and repeat batch control.
+      </p>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-8 md:grid-cols-2">
+        {solutions.map((sol) => {
+          const img = getImageAsset(sol.data.heroImage);
+          return (
+            <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xs">
+              <Image
+                src={img}
+                alt={sol.data.heroAlt}
+                width={800}
+                height={450}
+                format="webp"
+                quality={78}
+                class="h-52 w-full object-cover"
+              />
+              <div class="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <p class="text-xs font-semibold uppercase tracking-wider text-accent-600">
+                    {sol.data.eyebrow}
+                  </p>
+                  <h2 class="mt-2 text-xl font-bold text-slate-900">{sol.data.title}</h2>
+                  <p class="mt-2 text-sm text-slate-600 leading-relaxed">
+                    {sol.data.summary}
+                  </p>
+                  <ul class="mt-4 space-y-1.5 text-xs text-slate-700">
+                    {sol.data.idealBuyers.slice(0, 2).map((buyer) => (
+                      <li class="flex items-start gap-2">
+                        <Icon name="lucide:check" class="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent-600" />
+                        <span>{buyer}</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+
+                <div class="mt-6 border-t border-slate-100 pt-4">
+                  <a
+                    href={`/solutions/${sol.id}/`}
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                  >
+                    <span>Explore {sol.data.title} Scope</span>
+                    <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+
+      <!-- Comparison Table -->
+      <div class="mt-16 overflow-x-auto rounded-2xl border border-slate-200 bg-white">
+        <table class="w-full border-collapse text-left text-sm">
+          <caption class="sr-only">Commercial Route Comparison</caption>
+          <thead class="bg-slate-900 text-white">
+            <tr>
+              <th scope="col" class="px-5 py-4 font-semibold">Factor</th>
+              <th scope="col" class="px-5 py-4 font-semibold">OEM Custom</th>
+              <th scope="col" class="px-5 py-4 font-semibold">ODM Adapted</th>
+              <th scope="col" class="px-5 py-4 font-semibold">Component Supply</th>
+            </tr>
+          </thead>
+          <tbody class="divide-y divide-slate-200">
+            {HOME_DATA.comparison.rows.map((row) => (
+              <tr>
+                <th scope="row" class="px-5 py-4 font-semibold text-slate-900">
+                  {row.dimension}
+                </th>
+                <td class="px-5 py-4 text-slate-700">{row.oem}</td>
+                <td class="px-5 py-4 text-slate-700">{row.odm}</td>
+                <td class="px-5 py-4 text-slate-700">{row.component}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <RfqSection
+    heading="Not Sure Which Manufacturing Route Fits?"
+    subtitle="Describe your product stage and target annual demand, and we will recommend the lowest-risk tooling and sampling path."
+    formLocation="solutions_hub"
+  />
+</BaseLayout>

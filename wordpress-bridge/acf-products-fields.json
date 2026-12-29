@@ -1,0 +1,122 @@
+[
+  {
+    "key": "group_b2b_astro_oem_products",
+    "title": "OEM Product Fields (Astro Headless)",
+    "fields": [
+      {
+        "key": "field_b2b_category",
+        "label": "Product Category",
+        "name": "category",
+        "type": "text",
+        "instructions": "Short category label, e.g. Machining, Sheet Metal, Casting + CNC",
+        "required": 0
+      },
+      {
+        "key": "field_b2b_h1",
+        "label": "Custom Page H1",
+        "name": "h1",
+        "type": "text",
+        "instructions": "Optional H1 override (defaults to Post Title if left blank).",
+        "required": 0
+      },
+      {
+        "key": "field_b2b_summary",
+        "label": "One-Sentence Summary",
+        "name": "summary",
+        "type": "textarea",
+        "rows": 2,
+        "required": 0
+      },
+      {
+        "key": "field_b2b_moq_note",
+        "label": "MOQ Policy Note",
+        "name": "moq_note",
+        "type": "text",
+        "default_value": "Quoted per drawing complexity, material yield, and batch schedule.",
+        "required": 0
+      },
+      {
+        "key": "field_b2b_lead_time_note",
+        "label": "Lead Time Note",
+        "name": "lead_time_note",
+        "type": "text",
+        "default_value": "Confirmed upon drawing review and material availability check.",
+        "required": 0
+      },
+      {
+        "key": "field_b2b_materials",
+        "label": "Materials Processed (One per line)",
+        "name": "materials",
+        "type": "textarea",
+        "rows": 4,
+        "instructions": "Enter one material specification per line (works with Free ACF).",
+        "required": 0
+      },
+      {
+        "key": "field_b2b_surface_finishes",
+        "label": "Surface Finishes (One per line)",
+        "name": "surface_finishes",
+        "type": "textarea",
+        "rows": 4,
+        "required": 0
+      },
+      {
+        "key": "field_b2b_qc_checkpoints",
+        "label": "Quality Checkpoints (One per line)",
+        "name": "qc_checkpoints",
+        "type": "textarea",
+        "rows": 4,
+        "required": 0
+      },
+      {
+        "key": "field_b2b_specs",
+        "label": "Technical Capability Matrix (Parameter | Options | Notes per line)",
+        "name": "specs",
+        "type": "textarea",
+        "rows": 4,
+        "instructions": "Example: Tolerances | ISO 2768-mK | Critical bores verified via CMM",
+        "required": 0
+      },
+      {
+        "key": "field_b2b_faqs",
+        "label": "FAQs (Question? | Answer per line)",
+        "name": "faqs",
+        "type": "textarea",
+        "rows": 4,
+        "instructions": "Format one FAQ per line: Question? | Answer text",
+        "required": 0
+      },
+      {
+        "key": "field_b2b_meta_title",
+        "label": "SEO Meta Title (<= 65 chars)",
+        "name": "meta_title",
+        "type": "text",
+        "maxlength": 65,
+        "required": 0
+      },
+      {
+        "key": "field_b2b_meta_description",
+        "label": "SEO Meta Description (110-165 chars)",
+        "name": "meta_description",
+        "type": "textarea",
+        "rows": 2,
+        "maxlength": 165,
+        "required": 0
+      }
+    ],
+    "location": [
+      [
+        {
+          "param": "post_type",
+          "operator": "==",
+          "value": "products"
+        }
+      ]
+    ],
+    "menu_order": 0,
+    "position": "normal",
+    "style": "default",
+    "active": true,
+    "show_in_rest": 1
+  }
+]

@@ -1,0 +1,171 @@
+---
+import { NAVIGATION, SITE, type NavItem } from '@data/site';
+import { ENABLED_LOCALES, LOCALE_MAP, UI_STRINGS } from '@data/i18n';
+import { getAllProducts } from '@lib/content';
+import { Icon } from 'astro-iconset/components';
+import MobileMenu from '@components/react/MobileMenu';
+
+interface Props {
+  currentPathname: string;
+}
+
+const { currentPathname } = Astro.props;
+const activeProducts = await getAllProducts();
+
+const dynamicNavigation: NavItem[] = NAVIGATION.map((item) => {
+  if (item.href !== '/products/') return item;
+  return {
+    ...item,
+    children: [
+      {
+        name: 'All Product Lines',
+        href: '/products/',
+        description: 'Explore all active component and enclosure manufacturing programs.',
+      },
+      ...activeProducts.slice(0, 6).map((p) => ({
+        name: p.title,
+        href: `/products/${p.id}/`,
+        description: p.summary,
+      })),
+    ],
+  };
+});
+
+function isActiveNav(href: string): boolean {
+  if (href === '/') return currentPathname === '/';
+  return currentPathname.startsWith(href);
+}
+---
+
+<header class="sticky top-0 z-40 w-full border-b border-slate-200 bg-white/95 backdrop-blur-md">
+  <nav
+    aria-label="Primary Navigation"
+    class="container mx-auto flex h-[72px] items-center justify-between px-4 sm:px-6 lg:px-8"
+  >
+    <!-- Brand Mark -->
+    <a href="/" class="flex items-center gap-3 shrink-0 group">
+      <div class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-white transition-colors group-hover:bg-brand-700">
+        <Icon name="lucide:layers" class="h-5 w-5" />
+      </div>
+      <div class="flex flex-col">
+        <span class="text-base font-bold tracking-tight text-slate-900 leading-none">
+          {SITE.brandName}
+        </span>
+        <span class="mt-1 text-[11px] font-medium text-slate-500 leading-none hidden sm:block">
+          {SITE.logoSubtitle}
+        </span>
+      </div>
+    </a>
+
+    <!-- Desktop Single-Line Navigation with 2-Col Mega-Menus -->
+    <div class="hidden lg:flex lg:items-center lg:gap-1">
+      {
+        dynamicNavigation.map((item) => {
+          const active = isActiveNav(item.href);
+          const hasChildren = Boolean(item.children && item.children.length > 0);
+          const isMegaMenu = hasChildren && (item.children?.length || 0) >= 4;
+          return (
+            <div class="relative group">
+              <a
+                href={item.href}
+                class={`inline-flex items-center gap-1 whitespace-nowrap rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
+                  active
+                    ? 'bg-brand-50 text-brand-700'
+                    : 'text-slate-700 hover:bg-slate-100 hover:text-slate-900'
+                }`}
+              >
+                <span>{item.name}</span>
+                {hasChildren && (
+                  <Icon
+                    name="lucide:chevron-down"
+                    class="h-3.5 w-3.5 text-slate-400 transition-transform group-hover:rotate-180"
+                  />
+                )}
+              </a>
+
+              {hasChildren && item.children && (
+                <div
+                  class={`invisible absolute left-0 top-full z-50 pt-2 opacity-0 transition-all duration-150 group-hover:visible group-hover:opacity-100 group-focus-within:visible group-focus-within:opacity-100 ${
+                    isMegaMenu ? 'w-[520px]' : 'w-80'
+                  }`}
+                >
+                  <div class="overflow-hidden rounded-xl border border-slate-200 bg-white shadow-xl">
+                    <div
+                      class={`p-3 ${
+                        isMegaMenu ? 'grid grid-cols-2 gap-1.5' : 'space-y-1'
+                      }`}
+                    >
+                      {item.children.map((child) => (
+                        <a
+                          href={child.href}
+                          class="block rounded-lg px-3 py-2.5 transition-colors hover:bg-slate-50"
+                        >
+                          <div class="text-sm font-semibold text-slate-900">
+                            {child.name}
+                          </div>
+                          {child.description && (
+                            <p class="mt-0.5 line-clamp-2 text-xs leading-snug text-slate-600">
+                              {child.description}
+                            </p>
+                          )}
+                        </a>
+                      ))}
+                    </div>
+                    <div class="flex items-center justify-between border-t border-slate-100 bg-slate-50 px-4 py-2.5 text-xs">
+                      <span class="text-slate-600">Have 2D PDF or 3D STEP drawings ready?</span>
+                      <a
+                        href="/contact/"
+                        class="font-semibold text-brand-700 hover:text-brand-800 whitespace-nowrap"
+                      >
+                        {UI_STRINGS.primaryCta} &rarr;
+                      </a>
+                    </div>
+                  </div>
+                </div>
+              )}
+            </div>
+          );
+        })
+      }
+    </div>
+
+    <!-- Right Controls: Optional Locale Switcher + Single Primary CTA -->
+    <div class="hidden lg:flex lg:items-center lg:gap-3 shrink-0">
+      {
+        ENABLED_LOCALES.length > 1 && (
+          <div class="flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs">
+            {ENABLED_LOCALES.map((loc) => {
+              const cfg = LOCALE_MAP[loc];
+              const cleanPath = currentPathname.startsWith('/') ? currentPathname : `/${currentPathname}`;
+              const target = `${cfg.prefix}${cleanPath}`;
+              return (
+                <a
+                  href={target}
+                  class="rounded px-1.5 py-0.5 font-medium text-slate-700 hover:bg-white hover:text-slate-900"
+                >
+                  {loc.toUpperCase()}
+                </a>
+              );
+            })}
+          </div>
+        )
+      }
+      <a
+        href="/contact/"
+        class="inline-flex items-center gap-2 whitespace-nowrap rounded-lg bg-brand-700 px-4 py-2.5 text-sm font-semibold text-white shadow-xs transition-all hover:bg-brand-800 active:scale-[0.98]"
+      >
+        <span>{UI_STRINGS.primaryCta}</span>
+        <Icon name="lucide:arrow-right" class="h-4 w-4" />
+      </a>
+    </div>
+
+    <!-- Mobile Drawer Trigger -->
+    <MobileMenu
+      client:idle
+      navigation={dynamicNavigation}
+      currentPathname={currentPathname}
+      ctaHref="/contact/"
+      ctaLabel={UI_STRINGS.primaryCta}
+    />
+  </nav>
+</header>

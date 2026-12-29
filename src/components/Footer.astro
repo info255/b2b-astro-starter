@@ -1,0 +1,133 @@
+---
+import { FOOTER_COLUMNS, SITE, getWhatsAppUrl, type FooterColumn } from '@data/site';
+import { getAllProducts } from '@lib/content';
+import { Icon } from 'astro-iconset/components';
+
+const currentYear = new Date().getFullYear();
+const activeProducts = await getAllProducts();
+
+const dynamicFooterColumns: FooterColumn[] = FOOTER_COLUMNS.map((col) => {
+  if (col.title !== 'Product Capabilities') return col;
+  return {
+    ...col,
+    links: [
+      { name: 'All Product Lines', href: '/products/' },
+      ...activeProducts.slice(0, 6).map((p) => ({
+        name: p.title,
+        href: `/products/${p.id}/`,
+      })),
+    ],
+  };
+});
+---
+
+<footer class="border-t border-slate-800 bg-slate-950 pb-20 text-slate-300 sm:pb-0">
+  <div class="container mx-auto px-4 py-14 sm:px-6 lg:px-8">
+    <div class="grid grid-cols-1 gap-10 lg:grid-cols-6">
+      <!-- Entity & Factory Address Block -->
+      <div class="lg:col-span-2 space-y-5">
+        <a href="/" class="inline-flex items-center space-x-3">
+          <div class="flex h-10 w-10 items-center justify-center rounded-lg bg-brand-700 text-white">
+            <Icon name="lucide:layers" class="h-5 w-5" />
+          </div>
+          <div>
+            <span class="block text-lg font-bold text-white">{SITE.brandName}</span>
+            <span class="block text-xs text-slate-400">{SITE.legalName}</span>
+          </div>
+        </a>
+
+        <p class="max-w-sm text-sm leading-relaxed text-slate-400">
+          {SITE.tagline}. {SITE.inHouseScope}
+        </p>
+
+        <div class="space-y-2 text-xs text-slate-400">
+          <p class="flex items-start gap-2">
+            <Icon name="lucide:map-pin" class="mt-0.5 h-4 w-4 shrink-0 text-brand-400" />
+            <span>{SITE.address.fullFormatted}</span>
+          </p>
+          <p class="flex items-center gap-2">
+            <Icon name="lucide:mail" class="h-4 w-4 shrink-0 text-brand-400" />
+            <a href={`mailto:${SITE.contact.email}`} class="hover:text-white">
+              {SITE.contact.email}
+            </a>
+          </p>
+          <p class="flex items-center gap-2">
+            <Icon name="lucide:message-square" class="h-4 w-4 shrink-0 text-brand-400" />
+            <a
+              href={getWhatsAppUrl()}
+              target="_blank"
+              rel="noopener noreferrer"
+              class="hover:text-white"
+            >
+              WhatsApp: {SITE.contact.whatsappDisplay}
+            </a>
+          </p>
+        </div>
+
+        <div class="flex items-center gap-3 pt-1">
+          {
+            SITE.social.linkedin && (
+              <a
+                href={SITE.social.linkedin}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${SITE.brandName} on LinkedIn`}
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-slate-400 transition-colors hover:bg-brand-700 hover:text-white"
+              >
+                <Icon name="lucide:linkedin" class="h-4 w-4" />
+              </a>
+            )
+          }
+          {
+            SITE.social.youtube && (
+              <a
+                href={SITE.social.youtube}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`${SITE.brandName} on YouTube`}
+                class="flex h-9 w-9 items-center justify-center rounded-lg bg-slate-900 text-slate-400 transition-colors hover:bg-brand-700 hover:text-white"
+              >
+                <Icon name="lucide:youtube" class="h-4 w-4" />
+              </a>
+            )
+          }
+        </div>
+      </div>
+
+      <!-- Navigation Columns (<p> avoids H1->H3 heading skip on utility pages) -->
+      {
+        dynamicFooterColumns.map((col) => (
+          <div>
+            <p class="text-xs font-semibold uppercase tracking-wider text-white">
+              {col.title}
+            </p>
+            <ul class="mt-4 space-y-2.5">
+              {col.links.map((lnk) => (
+                <li>
+                  <a
+                    href={lnk.href}
+                    class="text-sm text-slate-400 transition-colors hover:text-white"
+                  >
+                    {lnk.name}
+                  </a>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))
+      }
+    </div>
+
+    <div class="mt-12 flex flex-col items-start justify-between gap-4 border-t border-slate-800 pt-8 text-xs text-slate-400 sm:flex-row sm:items-center">
+      <p>
+        &copy; {currentYear} {SITE.legalName}. All rights reserved.
+      </p>
+      <div class="flex flex-wrap items-center gap-5">
+        <a href="/privacy/" class="hover:text-white">Privacy Policy</a>
+        <a href="/terms/" class="hover:text-white">Terms &amp; NDA Policy</a>
+        <a href="/sitemap-index.xml" class="hover:text-white">XML Sitemap</a>
+        <a href="/llms.txt" class="hover:text-white">LLMs Directory</a>
+      </div>
+    </div>
+  </div>
+</footer>

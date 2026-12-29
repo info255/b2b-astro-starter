@@ -1,0 +1,139 @@
+---
+import { render } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
+import MediaImage from '@components/MediaImage.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getAllBlogPosts, getAllProducts, resolveProductHref } from '@lib/content';
+import { getImageAsset } from '@lib/images';
+import { buildArticleNode, buildFaqNode, buildWebPageNode, toAbsoluteUrl } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+export async function getStaticPaths() {
+  const posts = await getAllBlogPosts();
+  return posts.map((post) => ({
+    params: { slug: post.id },
+    props: { post },
+  }));
+}
+
+const { post } = Astro.props;
+const renderedLocal = post.localEntry ? await render(post.localEntry) : null;
+const LocalContent = renderedLocal?.Content;
+const activeProducts = await getAllProducts();
+const resolvedProductHref = resolveProductHref(post.relatedProductHref, activeProducts);
+
+const canonicalPath = `/blog/${post.id}/`;
+
+const schemaImageUrl =
+  post.heroMedia.kind === 'local'
+    ? toAbsoluteUrl(getImageAsset(post.heroMedia.key).src)
+    : post.heroMedia.src;
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Blog', path: '/blog/' },
+  { name: post.title, path: canonicalPath },
+];
+
+const schemaNodes: Record<string, unknown>[] = [
+  buildWebPageNode({
+    type: 'WebPage',
+    path: canonicalPath,
+    title: post.metaTitle,
+    description: post.metaDescription,
+  }),
+  buildArticleNode({
+    path: canonicalPath,
+    headline: post.title,
+    description: post.metaDescription,
+    pubDate: post.pubDate,
+    updatedDate: post.updatedDate,
+    authorName: post.authorName,
+    authorRole: post.authorRole,
+    imageUrl: schemaImageUrl,
+  }),
+];
+const faqNode = buildFaqNode(post.faqs);
+if (faqNode) schemaNodes.push(faqNode);
+---
+
+<BaseLayout
+  title={post.metaTitle}
+  description={post.metaDescription}
+  canonicalPath={canonicalPath}
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <article class="bg-white">
+    <header class="bg-slate-950 py-14 text-white">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+          {post.category} &middot; Published {post.pubDate} (Updated {post.updatedDate})
+        </p>
+        <h1 class="mt-3 text-3xl font-bold leading-tight sm:text-4xl">
+          {post.title}
+        </h1>
+        <p class="mt-4 text-base text-slate-300 leading-relaxed">
+          {post.summary}
+        </p>
+        <p class="mt-4 text-xs text-slate-400">
+          Author: <strong class="text-white">{post.authorName}</strong> &mdash; {post.authorRole}
+        </p>
+      </div>
+    </header>
+
+    <div class="container mx-auto px-4 py-12 sm:px-6 lg:px-8 max-w-4xl">
+      <MediaImage
+        media={post.heroMedia}
+        width={960}
+        height={540}
+        fetchpriority="high"
+        class="h-72 w-full rounded-2xl object-cover border border-slate-200"
+      />
+
+      {post.keyTakeaways.length > 0 && (
+        <div class="mt-8 rounded-2xl border border-brand-200 bg-brand-50/70 p-6">
+          <p class="text-xs font-bold uppercase tracking-wider text-brand-800">
+            Key Engineering Takeaways
+          </p>
+          <ul class="mt-3 space-y-2 text-sm text-slate-800">
+            {post.keyTakeaways.map((tk) => (
+              <li class="flex items-start gap-2.5">
+                <Icon name="lucide:check-circle-2" class="mt-0.5 h-4 w-4 shrink-0 text-brand-700" />
+                <span>{tk}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      )}
+
+      <div class="mt-10 b2b-prose">
+        {LocalContent ? <LocalContent /> : <Fragment set:html={post.htmlBody || ''} />}
+      </div>
+
+      <div class="mt-10 rounded-xl border border-slate-200 bg-slate-50 p-6 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+        <div>
+          <p class="text-xs font-semibold uppercase tracking-wider text-slate-500">
+            Related Capability
+          </p>
+          <p class="mt-1 text-base font-bold text-slate-900">{post.relatedProductLabel}</p>
+        </div>
+        <a
+          href={resolvedProductHref}
+          class="inline-flex items-center gap-2 rounded-lg bg-brand-600 px-5 py-2.5 text-sm font-semibold text-white hover:bg-brand-700"
+        >
+          <span>{post.relatedProductLabel}</span>
+          <Icon name="lucide:arrow-right" class="h-4 w-4" />
+        </a>
+      </div>
+    </div>
+  </article>
+
+  <FaqAccordion faqs={post.faqs} />
+
+  <RfqSection
+    heading="Need DFM Review on Your Current Drawing Package?"
+    formLocation={`blog_${post.id}`}
+  />
+</BaseLayout>

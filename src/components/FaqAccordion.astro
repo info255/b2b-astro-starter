@@ -1,0 +1,51 @@
+---
+import type { FaqSchemaItem } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+interface Props {
+  heading?: string;
+  eyebrow?: string;
+  faqs: readonly FaqSchemaItem[];
+}
+
+const {
+  heading = 'Buyer FAQ: Scope, Sampling & Verification',
+  eyebrow = 'Frequently Asked Questions',
+  faqs,
+} = Astro.props;
+---
+
+{
+  faqs.length > 0 && (
+    <section class="py-16 bg-white border-t border-slate-200">
+      <div class="container mx-auto px-4 sm:px-6 lg:px-8 max-w-4xl">
+        <p class="text-xs font-semibold uppercase tracking-wider text-brand-600">
+          {eyebrow}
+        </p>
+        <h2 class="mt-2 text-2xl font-bold text-slate-900 sm:text-3xl">
+          {heading}
+        </h2>
+        <div class="mt-8 space-y-3">
+          {faqs.map((faq) => (
+            <details
+              data-faq
+              class="group rounded-xl border border-slate-200 bg-slate-50/70 transition-colors open:bg-white open:shadow-xs"
+            >
+              <summary class="flex cursor-pointer list-none items-center justify-between gap-4 px-5 py-4 text-left text-base font-semibold text-slate-900">
+                <span>{faq.question}</span>
+                <Icon
+                  name="lucide:chevron-down"
+                  data-chevron
+                  class="h-5 w-5 shrink-0 text-slate-500 transition-transform duration-200"
+                />
+              </summary>
+              <div class="border-t border-slate-100 px-5 py-4 text-sm leading-relaxed text-slate-700">
+                {faq.answer}
+              </div>
+            </details>
+          ))}
+        </div>
+      </div>
+    </section>
+  )
+}

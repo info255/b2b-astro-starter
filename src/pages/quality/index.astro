@@ -1,0 +1,160 @@
+---
+import { Image } from 'astro:assets';
+import { getCollection } from 'astro:content';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import FaqAccordion from '@components/FaqAccordion.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { getImageAsset } from '@lib/images';
+import { buildFaqNode, buildWebPageNode } from '@lib/schema';
+import { Icon } from 'astro-iconset/components';
+
+const qualityDocs = (await getCollection('quality')).sort((a, b) => a.data.order - b.data.order);
+
+const title = 'Quality Assurance, Metrology & Test Evidence | APEXFORGE';
+const description =
+  'Four inline quality gates, calibrated inspection instruments, and order-specific FAI, material mill cert, and RoHS/REACH compliance packs.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Quality & Test Evidence', path: '/quality/' },
+];
+
+const gates = [
+  {
+    gate: 'Gate 01 · Incoming Material',
+    detail: 'Match bar/sheet/casting heat-lot tags against supplier mill test certificates before releasing stock.',
+  },
+  {
+    gate: 'Gate 02 · First-Article Inspection',
+    detail: 'Ballooned 2D PDF measurements with actual numerical readings verified on initial setup pieces.',
+  },
+  {
+    gate: 'Gate 03 · Post-Finishing Check',
+    detail: 'Coating thickness, color limit-sample comparison, masking integrity, and Go/No-Go thread re-checks.',
+  },
+  {
+    gate: 'Gate 04 · Final AQL & Export Pack',
+    detail: 'Pre-shipment carton sampling, barcode verification, VCI corrosion wrap, and photo release log.',
+  },
+];
+
+const faqs = [
+  {
+    question: 'Do you welcome independent third-party inspectors (SGS, QIMA, AsiaInspection)?',
+    answer:
+      'Yes. Buyers are welcome to dispatch third-party inspectors for in-process or final pre-shipment AQL checks at our Ningbo facility.',
+  },
+  {
+    question: 'What measurement equipment is available on-site?',
+    answer:
+      'Our metrology bay operates calibrated micrometers, height gauges, pin and thread Go/No-Go gauge sets, optical 2.5D video measuring, and coating thickness meters, with CMM access for complex GD&T datums.',
+  },
+];
+
+const schemaNodes: Record<string, unknown>[] = [
+  buildWebPageNode({
+    type: 'CollectionPage',
+    path: '/quality/',
+    title,
+    description,
+  }),
+];
+const faqNode = buildFaqNode(faqs);
+if (faqNode) schemaNodes.push(faqNode);
+
+const labImg = getImageAsset('inspectionLab');
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/quality/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+            Order-Specific Verification
+          </p>
+          <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+            Quality Claims Backed by Measurable Inspection Evidence
+          </h1>
+          <p class="mt-4 text-base text-slate-300 leading-relaxed">
+            Every purchase order moves through four documented inspection gates—replacing generic marketing claims with numbered FAI reports, lot traceability, and market-specific compliance records.
+          </p>
+        </div>
+        <div class="lg:col-span-5">
+          <Image
+            src={labImg}
+            alt="Quality assurance inspection console reviewing component measurement data"
+            width={800}
+            height={500}
+            format="webp"
+            quality={78}
+            fetchpriority="high"
+            class="h-64 w-full rounded-2xl object-cover border border-slate-800"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <h2 class="text-2xl font-bold text-slate-900">Four Production Quality Gates</h2>
+      <div class="mt-6 grid grid-cols-1 gap-5 sm:grid-cols-2 lg:grid-cols-4">
+        {gates.map((g) => (
+          <div class="rounded-xl border border-slate-200 bg-slate-50 p-5">
+            <h3 class="text-base font-bold text-slate-900">{g.gate}</h3>
+            <p class="mt-2 text-sm text-slate-600 leading-relaxed">{g.detail}</p>
+          </div>
+        ))}
+      </div>
+
+      <h2 class="mt-14 text-2xl font-bold text-slate-900">Detailed Quality &amp; Compliance Topics</h2>
+      <div class="mt-6 grid grid-cols-1 gap-6 md:grid-cols-2">
+        {qualityDocs.map((doc) => {
+          const img = getImageAsset(doc.data.heroImage);
+          return (
+            <article class="flex flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white">
+              <Image
+                src={img}
+                alt={doc.data.heroAlt}
+                width={760}
+                height={420}
+                format="webp"
+                quality={78}
+                class="h-48 w-full object-cover"
+              />
+              <div class="flex flex-1 flex-col justify-between p-6">
+                <div>
+                  <h3 class="text-xl font-bold text-slate-900">{doc.data.title}</h3>
+                  <p class="mt-2 text-sm text-slate-600 leading-relaxed">{doc.data.summary}</p>
+                </div>
+                <div class="mt-5 pt-4 border-t border-slate-100">
+                  <a
+                    href={`/quality/${doc.id}/`}
+                    class="inline-flex items-center gap-1.5 text-sm font-semibold text-brand-700 hover:text-brand-800"
+                  >
+                    <span>Review {doc.data.title} Protocol</span>
+                    <Icon name="lucide:arrow-right" class="h-4 w-4" />
+                  </a>
+                </div>
+              </div>
+            </article>
+          );
+        })}
+      </div>
+    </div>
+  </section>
+
+  <FaqAccordion faqs={faqs} />
+
+  <RfqSection
+    heading="Request Sample FAI Templates or QC Protocols"
+    formLocation="quality_hub"
+  />
+</BaseLayout>

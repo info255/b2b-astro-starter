@@ -1,0 +1,38 @@
+# b2b-astro-starter
+
+Production-ready, configuration-driven B2B foreign trade OEM/ODM website starter template built on **Astro 7**, **Tailwind CSS 4**, **React 19**, and **Cloudflare Pages Functions**, refactored from the MIT-licensed [AstroFlow](https://github.com/sudeep2003/AstroFlow) template.
+
+## Key Features
+
+- **Zero-Database Content Architecture (with Optional Headless WordPress Mode)**: Entity config in `src/data/site.ts`, homepage narrative in `src/data/home.ts`, and commercial pages driven by Astro 7 Content Collections (`src/content.config.ts`)—plus built-in WP REST API adapter (`src/lib/wordpress.ts`) and WordPress bridge plugin (`wordpress-bridge/`) to optionally pull posts/products from WordPress at build time.
+- **Full B2B Conversion Funnel**: Embedded 7-field RFQ form across all commercial pages with 90-day `localStorage` first-touch attribution (`first_touch_landing`, `first_touch_referrer`, UTM params), 6-second submit cooldown, honeypot filtering, GA4 `generate_lead` firing on 2xx success, and `/thank-you/` redirect.
+- **Cloudflare Pages Function (`/api/rfq`)**: Serverless handler in `functions/api/rfq.ts` supporting Resend email, Feishu bot webhooks, and generic CRM webhooks.
+- **SEO & GEO Ready**: Strict single-H1 heading hierarchy, absolute HTTPS canonicals, `@astrojs/sitemap`, page-typed JSON-LD (`Organization` + `sameAs`, `BreadcrumbList`, `Service`, `FAQPage`, `ContactPage`, `Article`), AI-crawler-friendly `/robots.txt`, and dynamic `/llms.txt`.
+- **Automated SEO Compliance Gate**: Built-in `npm run audit:seo` powered by `scripts/seo_compliance_gate.py`.
+
+## Commands
+
+```powershell
+# Start local dev server
+npm run dev
+
+# Build static output to ./dist
+npm run build
+
+# Run Astro type & template check
+npm run check
+
+# Run automated B2B SEO & compliance gate on ./dist
+npm run audit:seo
+
+# Preview pending DeepSeek incremental translations (commercial pages)
+npm run i18n:dry-run
+```
+
+## New Site Setup
+
+See [NEW_SITE_GUIDE.md](./NEW_SITE_GUIDE.md) for the complete step-by-step checklist to clone this template for any B2B manufacturing or export vertical.
+
+## License
+
+MIT License (preserving original AstroFlow MIT attribution in `LICENSE`).

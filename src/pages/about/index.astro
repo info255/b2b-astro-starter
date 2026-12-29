@@ -1,0 +1,112 @@
+---
+import { Image } from 'astro:assets';
+import BaseLayout from '@layouts/BaseLayout.astro';
+import RfqSection from '@components/RfqSection.astro';
+import { SITE } from '@data/site';
+import { getImageAsset } from '@lib/images';
+import { buildWebPageNode } from '@lib/schema';
+
+const title = `About ${SITE.legalName} | OEM Plant in Ningbo`;
+const description =
+  'Learn about Apex Precision Components Co., Ltd., our Ningbo manufacturing base, engineering leadership, and transparent OEM/ODM scope boundaries.';
+
+const breadcrumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'About', path: '/about/' },
+];
+
+const schemaNodes = [
+  buildWebPageNode({
+    type: 'AboutPage',
+    path: '/about/',
+    title,
+    description,
+  }),
+];
+
+const teamImg = getImageAsset('teamMeeting');
+---
+
+<BaseLayout
+  title={title}
+  description={description}
+  canonicalPath="/about/"
+  breadcrumbs={breadcrumbs}
+  schemaNodes={schemaNodes}
+>
+  <section class="bg-slate-950 py-16 text-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8">
+      <div class="grid grid-cols-1 gap-10 lg:grid-cols-12 lg:items-center">
+        <div class="lg:col-span-7">
+          <p class="text-xs font-semibold uppercase tracking-wider text-brand-300">
+            Corporate Entity &amp; Engineering Desk
+          </p>
+          <h1 class="mt-2 text-3xl font-bold sm:text-4xl">
+            {SITE.legalName} ({SITE.brandName})
+          </h1>
+          <p class="mt-4 text-base text-slate-300 leading-relaxed">
+            Based in Beilun, Ningbo—one of China's core precision machining and port-export hubs—we work directly with European, North American, and UK industrial OEMs on custom metal components and sub-assemblies.
+          </p>
+        </div>
+        <div class="lg:col-span-5">
+          <Image
+            src={teamImg}
+            alt="Engineering and project coordination team collaborating on OEM manufacturing specs"
+            width={800}
+            height={500}
+            format="webp"
+            quality={78}
+            fetchpriority="high"
+            class="h-64 w-full rounded-2xl object-cover border border-slate-800"
+          />
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="py-16 bg-white">
+    <div class="container mx-auto px-4 sm:px-6 lg:px-8 space-y-12">
+      <div class="grid grid-cols-1 gap-6 md:grid-cols-3">
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+          <h2 class="text-base font-bold text-slate-900">Registered Entity &amp; Plant</h2>
+          <p class="mt-2 text-sm font-semibold text-slate-800">{SITE.legalName}</p>
+          <p class="mt-1 text-sm text-slate-600">{SITE.address.fullFormatted}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+          <h2 class="text-base font-bold text-slate-900">Primary Coordinator</h2>
+          <p class="mt-2 text-sm font-semibold text-slate-800">{SITE.contact.coordinatorName}</p>
+          <p class="mt-1 text-sm text-slate-600">{SITE.contact.coordinatorRole}</p>
+          <p class="mt-2 text-xs text-slate-600">{SITE.contact.email}</p>
+        </div>
+        <div class="rounded-xl border border-slate-200 bg-slate-50 p-6">
+          <h2 class="text-base font-bold text-slate-900">Operating Hours &amp; Port</h2>
+          <p class="mt-2 text-sm text-slate-700">{SITE.contact.workingHours}</p>
+          <p class="mt-1 text-sm text-slate-600">Primary Export Port: Ningbo-Zhoushan (CNNGB)</p>
+        </div>
+      </div>
+
+      <div class="max-w-4xl space-y-4">
+        <h2 class="text-2xl font-bold text-slate-900">Our Operating Principles</h2>
+        <div class="grid grid-cols-1 gap-5 sm:grid-cols-2">
+          <div class="rounded-xl border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-slate-900">Transparent Process Boundaries</h3>
+            <p class="mt-1.5 text-sm text-slate-600">
+              We state clearly which machining and sheet metal lines operate on our own floor and which casting or finishing steps run at audited specialist partners.
+            </p>
+          </div>
+          <div class="rounded-xl border border-slate-200 p-5">
+            <h3 class="text-base font-bold text-slate-900">Evidence Before Volume</h3>
+            <p class="mt-1.5 text-sm text-slate-600">
+              Production lots never proceed until First-Article Inspection measurements, surface swatches, and packaging specs are signed off.
+            </p>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <RfqSection
+    heading="Start a Direct Conversation With Our Ningbo Team"
+    formLocation="about_page"
+  />
+</BaseLayout>

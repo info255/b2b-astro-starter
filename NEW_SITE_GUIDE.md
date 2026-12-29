@@ -1,0 +1,100 @@
+# 外贸 B2B 独立站换站指南（基于 `b2b-astro-starter`）
+
+本母版已把**架构、SEO/GEO 基建、RFQ 归因表单、Cloudflare Pages 后端接收与自动化体检门禁**全部封装就绪。今后每启动一个新行业外贸站点，只需要复制本仓库并按以下 10 步替换数据与实拍图即可上线。
+
+---
+
+## 一、开新站 10 步快速替换清单
+
+### 1. 复制仓库并配置域名
+1. 复制整个 `b2b-astro-starter` 文件夹为新项目目录（或推入新 GitHub 仓库）。
+2. 打开 `src/data/site.ts` 与 `astro.config.mjs`（以及 `gate-config.json`），将 `https://example-oem-factory.com` 替换为你的**正式 HTTPS 域名**（不带结尾斜杠）。
+
+### 2. 替换品牌色与图标
+- 配色中心：[src/styles/global.css](src/styles/global.css) 顶部的 `@theme` 变量（`--color-brand-50` ~ `950` 与 `--color-accent-500/600`），改一处全局生效。
+- Favicon：替换 `public/favicon.svg`。
+
+### 3. 修改企业实体与联系方式（唯一权威源）
+编辑 [src/data/site.ts](src/data/site.ts)：
+- `brandName` / `legalName`：写清工商注册英文法人名与品牌名（同步写入页脚、`Organization` Schema 与 `/llms.txt`）。
+- `inHouseScope` / `partnerScope`：明确区分自产工序与外协/合作工序，杜绝虚假夸大。
+- `address`：真实工厂/办公英文地址（写入 `PostalAddress` Schema）。
+- `contact`：真实工程负责人姓名、企业邮箱（`rfq@yourdomain.com`）、电话与 WhatsApp 号码。
+- `social`：填写真实的 LinkedIn / YouTube / Facebook / Instagram 官方主页（自动生成 `Organization.sameAs`，不留空假链）。
+- `specialists`：填写真实工程/质检/物流对接人头像（放入 `src/assets/` 并在 `src/lib/images.ts` 注册），禁止上线占位人像。
+- `factoryVideo`：若有 60–90 秒真实工厂/检测实拍视频，设置 `enabled: true` 并填入 `youtubeEmbedUrl` 即可在首页展示。
+- `analytics.ga4MeasurementId`：填入真实 GA4 `G-XXXXXXXXXX`。
+- `NAVIGATION` & `FOOTER_COLUMNS`：按新行业修改下拉菜单与产品类目名称。
+
+### 4. 替换首页业务文案与路线对比表
+编辑 [src/data/home.ts](src/data/home.ts)：
+- `hero`：核心价值主张 H1（覆盖“核心产品 + OEM/ODM 制造定位”）、副标题与 3 条可验证亮点。
+- `comparison`：对比表（如 OEM 定制 vs ODM 改款 vs 部件直供）保持真实 MOQ 兜底写法（例如 `Quoted per drawing & batch`）。
+- `sixInputs` & `faqs`：换成你所在行业买家发 RFQ 前最常问的问题（会自动生成首页 `FAQPage` Schema）。
+
+### 5. 替换 100% 为真实工厂与产品实拍图（极其重要）
+> ⚠️ 母版当前使用 AstroFlow 自带的演示图片。**上线前必须全部替换为真实工厂/车间/检测设备/产品实拍图**！
+1. 将实拍原图放入 `src/assets/`（建议使用横向高清图，Astro 构建时会自动转 WebP 压缩）。
+2. 在 [src/lib/images.ts](src/lib/images.ts) 中更新 `IMAGE_REGISTRY` 的映射，确保每张图都能对应到真实场景。
+
+### 6. 用 Markdown 管理产品、方案、质检、案例与博客
+所有业务页面由 `src/content/` 下的 Markdown 驱动，直接修改或增删文件即可自动生成页面、导航入站、`sitemap-index.xml` 与 `/llms.txt`：
+- `src/content/solutions/*.md` → 商业合作模式（OEM / ODM / Wholesale / Component）
+- `src/content/products/*.md` → 核心产品与工艺分类页（含 3 张参考图、参数表、材质、表面处理、质检点、FAQ）
+- `src/content/quality/*.md` → 质检溯源与合规文件页（如材质单、REACH/RoHS/第三方检测流程）
+- `src/content/cases/*.md` → 5 段式脱敏真实项目案例（挑战 / 工程方案 / 验证门禁 / 交付结果 / 保密声明）
+- `src/content/blog/*.md` → 买家采购指南与工程避坑长文（带 `Article` Schema 与 Key Takeaways 摘要框）
+
+> **注意**：`metaTitle` 控制在 65 字符内，`metaDescription` 控制在 110–165 字符之间，构建与门禁脚本会自动校验。
+
+### 7. 可选：接入 WordPress 后台管理博客与产品（路线 A：半无头）
+如果你习惯在 WordPress 后台发文章、上传产品，可以零改动开启内置的 **Headless WordPress 适配器**：
+- 只需要配置环境变量 `WP_API_URL=https://cms.yourdomain.com/wp-json/wp/v2`（见 [.env.example](./.env.example)），构建时会自动拉取 WP 文章/产品并自动过 SEO 合规清洗（正文 `<h1>` 降级 `<h2>`、补全图片 `alt`、同步写入 `/llms.txt` 与 Sitemap）。
+- 完整插件、ACF 免费字段导入包与 Cloudflare 自动重构建教程见：[wordpress-bridge/WP_HEADLESS_SETUP.md](./wordpress-bridge/WP_HEADLESS_SETUP.md)。
+
+---
+
+## 二、部署到 Cloudflare Pages 与开启 RFQ 接收
+
+母版内置 Cloudflare Pages Function：[functions/api/rfq.ts](functions/api/rfq.ts)，**无需 WordPress 或第三方表单插件**，即可接收全站 RFQ 并附带 6 项归因字段（`source_page_url`、`first_touch_landing`、`first_touch_referrer`、`utm_source/medium/campaign`）。
+
+1. 将代码推送到 GitHub / GitLab。
+2. 在 Cloudflare Dashboard → **Workers & Pages** → **Create** → **Pages** → 连接你的仓库：
+   - **Build command**: `npm run build`
+   - **Build output directory**: `dist`
+   - **Environment variable (可选)**: `SITE_URL=https://yourdomain.com`
+3. 在 **Settings → Environment variables** 配置至少 1 路通知渠道（参考 [.dev.vars.example](.dev.vars.example)）：
+   - **邮件通知（Resend）**：设置 `RESEND_API_KEY`、`RFQ_TO_EMAIL`、`RFQ_FROM_EMAIL`
+   - **飞书机器人通知**：设置 `FEISHU_WEBHOOK_URL`
+   - **通用 Webhook（n8n / Zapier / CRM）**：设置 `WEBHOOK_URL`
+4. 部署完成后，访问 `/contact/` 发送一条测试询盘，确认跳转 `/thank-you/` 且邮箱/飞书收到完整字段与首次着陆页归因数据。
+
+---
+
+## 三、如何开启多语言子目录（未来扩张用）
+
+按照 Aleyda Solís 国际 SEO 铁律，**新站前期默认仅开启纯英文**（避免机翻薄内容拖垮整站权重）。母版已内置 **DeepSeek 增量翻译流水线**（仅翻译发生改动的商业页，按 SHA-256 缓存节省 Token 并锁定专业术语）：
+1. 先编辑 [i18n-glossary.json](./i18n-glossary.json)，填入你所在行业的锁死术语（型号、认证、品牌名）与各目标语种核对过的词表。
+2. 本地运行增量翻译（默认只翻 `solutions`、`products`、`quality` 商业页，不盲目铺博客）：
+   ```powershell
+   $env:DEEPSEEK_API_KEY="你的Key"
+   npm run i18n:translate
+   ```
+   译文会生成在 `src/content/i18n/<locale>/` 下，并在 `.i18n-cache/hashes.json` 记录内容指纹。
+3. 人工抽检母语表达无误后，在 [src/data/i18n.ts](src/data/i18n.ts) 的 `ENABLED_LOCALES` 中加入目标语种并创建对应路由目录，`Header.astro` 的语言切换器与 `BaseLayout.astro` 的双向 `hreflang` / `x-default` 会自动生效。
+
+---
+
+## 四、上线前自动化验收（必过零 FATAL 门禁）
+
+每次改完内容后，在项目根目录运行：
+
+```powershell
+npm run build
+if ($LASTEXITCODE -eq 0) { npm run audit:seo }
+```
+
+检查 [.scratch/seo-gate-report.md](.scratch/seo-gate-report.md)：
+- 必须达到 **`PASS (FATAL=0)`** 且建议清零所有 `WARN`。
+- 上线前请将行业违禁词（如未核实的认证编号、假年份、旧品牌名）填入 `gate-config.json` 的 `forbidden_keywords` 与 `unverified_patterns` 字段，防止误上线。
+- 上线后 5 分钟必做：GSC 提交 `https://yourdomain.com/sitemap-index.xml`、确认 `https://yourdomain.com/robots.txt` 与 `/llms.txt` 正常返回、测试 `/contact/` 表单真实收信。
